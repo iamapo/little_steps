@@ -29,7 +29,7 @@ Debug-Startargumente: `-disableCloudSync` (unsignierte Builds; ohne iCloud-Entit
 | | Debug | Release |
 |---|---|---|
 | Bundle-ID | `com.iamapo.babytagebuch.debug` | `com.iamapo.babytagebuch` |
-| Name / Icon | „Babytagebuch β“, Icon mit BETA-Band (`AppIconDebug`) | „Babytagebuch“, `AppIcon` |
+| Name / Icon | „Little Steps β“, Icon mit BETA-Band (`AppIconDebug`) | „Little Steps“, `AppIcon` |
 | iCloud | Container `iCloud.com.iamapo.babytagebuch`, Development-Umgebung | gleicher Container, Production-Umgebung (TestFlight/App Store) |
 | Debug-Code (`#if DEBUG`) | aktiv | entfernt |
 

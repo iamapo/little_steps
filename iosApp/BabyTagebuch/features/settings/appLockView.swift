@@ -24,7 +24,7 @@ struct AppLockView: View {
                 Image(systemName: "lock.fill")
                     .font(.system(size: 44))
                     .foregroundStyle(.tint)
-                Text("Babytagebuch ist gesperrt")
+                Text("Little Steps ist gesperrt")
                     .font(.title3.bold())
                 Button("Entsperren") { Task { await unlock() } }
                     .buttonStyle(.borderedProminent)

@@ -46,16 +46,18 @@ targets:
       configs:
         Debug:
           PRODUCT_BUNDLE_IDENTIFIER: com.iamapo.babytagebuch.debug
-          INFOPLIST_KEY_CFBundleDisplayName: "Babytagebuch β"
+          INFOPLIST_KEY_CFBundleDisplayName: "Little Steps β"
           ASSETCATALOG_COMPILER_APPICON_NAME: AppIconDebug
         Release:
           PRODUCT_BUNDLE_IDENTIFIER: com.iamapo.babytagebuch
-          INFOPLIST_KEY_CFBundleDisplayName: Babytagebuch
+          INFOPLIST_KEY_CFBundleDisplayName: "Little Steps"
           ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     info:
       path: BabyTagebuch/Info.plist
       properties:
         CKSharingSupported: true
+        # Only Apple's standard encryption (HTTPS/CloudKit) – skips the export compliance question on upload.
+        ITSAppUsesNonExemptEncryption: false
         UIBackgroundModes: [remote-notification]
   BabyTagebuchTests:
     type: bundle.unit-test

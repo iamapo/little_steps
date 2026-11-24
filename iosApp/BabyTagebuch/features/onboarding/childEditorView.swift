@@ -45,7 +45,7 @@ struct ChildEditorView: View {
                         Image(systemName: "book.closed.fill")
                             .font(.system(size: 48))
                             .foregroundStyle(.tint)
-                        Text("Willkommen beim Babytagebuch")
+                        Text("Willkommen bei Little Steps")
                             .font(.title2.bold())
                             .multilineTextAlignment(.center)
                         Text("Halte Fotos, Messungen und erste Entdeckungen fest – auf Wunsch schon ab dem positiven Test.")

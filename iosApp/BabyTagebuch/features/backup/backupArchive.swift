@@ -54,7 +54,7 @@ enum BackupArchive {
 
         var errorDescription: String? {
             switch self {
-            case .missingDiary: String(localized: "Die Datei ist kein Babytagebuch-Backup.")
+            case .missingDiary: String(localized: "Die Datei ist kein Little-Steps-Backup.")
             case let .unsupportedVersion(version): String(localized: "Dieses Backup (Version \(version)) ist zu neu für diese App-Version.")
             }
         }
@@ -67,7 +67,7 @@ enum BackupArchive {
         let fileManager = FileManager.default
         let stamp = Date().formatted(.iso8601.year().month().day())
         let root = fileManager.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
-        let folder = root.appendingPathComponent("Babytagebuch-Backup-\(stamp)", isDirectory: true)
+        let folder = root.appendingPathComponent("LittleSteps-Backup-\(stamp)", isDirectory: true)
         let photoFolder = folder.appendingPathComponent("photos", isDirectory: true)
         try fileManager.createDirectory(at: photoFolder, withIntermediateDirectories: true)
 
