@@ -1,0 +1,63 @@
+CREATE TABLE PhotoEntity (
+    id TEXT NOT NULL PRIMARY KEY,
+    childId TEXT NOT NULL,
+    ownerId TEXT NOT NULL,
+    fileName TEXT NOT NULL,
+    sortIndex INTEGER NOT NULL,
+    updatedAt INTEGER NOT NULL,
+    deletedAt INTEGER,
+    isDirty INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE INDEX PhotoEntity_owner ON PhotoEntity(ownerId);
+CREATE INDEX PhotoEntity_child ON PhotoEntity(childId);
+
+selectActiveByChild:
+SELECT * FROM PhotoEntity WHERE childId = ? AND deletedAt IS NULL ORDER BY sortIndex;
+
+selectByChild:
+SELECT * FROM PhotoEntity WHERE childId = ? ORDER BY sortIndex;
+
+selectActiveByOwner:
+SELECT * FROM PhotoEntity WHERE ownerId = ? AND deletedAt IS NULL ORDER BY sortIndex;
+
+selectAll:
+SELECT * FROM PhotoEntity;
+
+selectById:
+SELECT * FROM PhotoEntity WHERE id = ?;
+
+selectDirty:
+SELECT id, childId FROM PhotoEntity WHERE isDirty = 1;
+
+selectPurgeable:
+SELECT id, childId, fileName FROM PhotoEntity
+WHERE (deletedAt IS NOT NULL AND deletedAt < :deletedBefore)
+   OR ownerId IN (SELECT id FROM EntryEntity WHERE deletedAt IS NOT NULL AND deletedAt < :deletedBefore);
+
+selectByOwner:
+SELECT id, fileName FROM PhotoEntity WHERE ownerId = ?;
+
+selectFileNamesByChild:
+SELECT fileName FROM PhotoEntity WHERE childId = ?;
+
+upsert:
+INSERT OR REPLACE INTO PhotoEntity VALUES ?;
+
+softDelete:
+UPDATE PhotoEntity SET deletedAt = :now, updatedAt = :now, isDirty = 1 WHERE id = :id;
+
+markSynced:
+UPDATE PhotoEntity SET isDirty = 0 WHERE id = ? AND updatedAt = ?;
+
+markChildDirty:
+UPDATE PhotoEntity SET isDirty = 1 WHERE childId = ?;
+
+deleteById:
+DELETE FROM PhotoEntity WHERE id = ?;
+
+deleteByChild:
+DELETE FROM PhotoEntity WHERE childId = ?;
+
+deleteAll:
+DELETE FROM PhotoEntity;

@@ -1,0 +1,513 @@
+{
+  "sourceLanguage" : "de",
+  "strings" : {
+    "–" : {
+
+    },
+    "„Auf diesem Gerät zurücksetzen“ löscht die lokalen Daten und lädt das Tagebuch neu aus iCloud. „Alles endgültig löschen“ entfernt deine Tagebücher auch aus iCloud – geteilte Tagebücher verschwinden dann auch bei der eingeladenen Person." : {
+
+    },
+    "%@ ist heute %d Wochen alt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ ist heute %2$d Wochen alt"
+          }
+        }
+      }
+    },
+    "%@ sichern" : {
+
+    },
+    "%@ wird heute %d Monate alt" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ wird heute %2$d Monate alt"
+          }
+        }
+      }
+    },
+    "%d. Lebensmonat" : {
+
+    },
+    "%d. Monat" : {
+
+    },
+    "%lld Datensätze importiert." : {
+
+    },
+    "ab %@" : {
+
+    },
+    "Abbrechen" : {
+
+    },
+    "Aktiv" : {
+
+    },
+    "Alle Einträge und Fotos werden auf diesem Gerät und in iCloud gelöscht. Das lässt sich nicht rückgängig machen." : {
+
+    },
+    "Alle Einträge und Fotos werden von diesem Gerät entfernt und anschließend aus iCloud neu geladen." : {
+
+    },
+    "Alles endgültig löschen" : {
+
+    },
+    "Alles endgültig löschen?" : {
+
+    },
+    "Am Monatstag der Geburt, z. B. jeden 14., wenn dein Baby am 14. geboren ist." : {
+
+    },
+    "App-Sperre ändern" : {
+
+    },
+    "Auf diesem Gerät zurücksetzen" : {
+
+    },
+    "Auf diesem Gerät zurücksetzen?" : {
+
+    },
+    "Aus Mediathek wählen" : {
+
+    },
+    "Baby ist da!" : {
+
+    },
+    "Babytagebuch ist gesperrt" : {
+
+    },
+    "Backup" : {
+
+    },
+    "Backup & Wiederherstellung" : {
+
+    },
+    "Backup erstellen" : {
+
+    },
+    "Backup importieren" : {
+
+    },
+    "Bauchfoto" : {
+
+    },
+    "Bauchfoto aufnehmen" : {
+
+    },
+    "Bearbeiten" : {
+
+    },
+    "Beide können Einträge anlegen und bearbeiten. Fotos werden im iCloud-Speicher der Person abgelegt, die das Tagebuch angelegt hat." : {
+
+    },
+    "Bis" : {
+
+    },
+    "Bitte beschreibe kurz, was passiert ist." : {
+
+    },
+    "Bitte füge mindestens ein Foto hinzu." : {
+
+    },
+    "Bitte gib mindestens einen Messwert ein." : {
+
+    },
+    "cm" : {
+
+    },
+    "Daten" : {
+
+    },
+    "Daten löschen" : {
+
+    },
+    "Datenschutz" : {
+
+    },
+    "Datum" : {
+
+    },
+    "Deckkraft des letzten Monatsfotos" : {
+
+    },
+    "Dein Baby" : {
+
+    },
+    "Die Datei ist kein Babytagebuch-Backup." : {
+
+    },
+    "Die ZIP-Datei ist beschädigt oder wird nicht unterstützt." : {
+
+    },
+    "Dieses Backup (Version %lld) ist zu neu für diese App-Version." : {
+
+    },
+    "Dokumente" : {
+
+    },
+    "Eine ZIP-Datei mit allen Einträgen und Originalfotos. Sichere sie z. B. in der Dateien-App." : {
+
+    },
+    "Eingeschränkt" : {
+
+    },
+    "Einstellungen" : {
+
+    },
+    "Einträge werden nach %d Tagen endgültig gelöscht. Zum Wiederherstellen nach rechts wischen." : {
+
+    },
+    "Endgültig löschen" : {
+
+    },
+    "Entdeckung" : {
+
+    },
+    "Entsperren" : {
+
+    },
+    "Erinnerung" : {
+
+    },
+    "Erinnerung ans Monatsfoto" : {
+
+    },
+    "Erinnerungsbuch" : {
+
+    },
+    "Erinnerungsbuch (PDF)" : {
+
+    },
+    "Erlaube den Kamerazugriff in den Einstellungen." : {
+
+    },
+    "Errechneter Termin" : {
+
+    },
+    "Errechneter Termin bekannt" : {
+
+    },
+    "Erst Backup erstellen" : {
+
+    },
+    "Erste Tritte gespürt" : {
+
+    },
+    "Ersten Eintrag anlegen" : {
+
+    },
+    "ET %@" : {
+
+    },
+    "Export" : {
+
+    },
+    "Fertig" : {
+
+    },
+    "Foto" : {
+
+    },
+    "Foto aufnehmen" : {
+
+    },
+    "Foto entfernen" : {
+
+    },
+    "Fotos" : {
+
+    },
+    "Freigabe anzeigen" : {
+
+    },
+    "geboren am %@" : {
+
+    },
+    "Geburt" : {
+
+    },
+    "Geburtstag" : {
+
+    },
+    "Gemeinsam führen" : {
+
+    },
+    "Geschlecht erfahren" : {
+
+    },
+    "Gewicht" : {
+
+    },
+    "Größe" : {
+
+    },
+    "Halte das erste Foto, eine Messung oder eine neue Entdeckung fest." : {
+
+    },
+    "Halte den Moment mit einem Foto fest." : {
+
+    },
+    "Halte Fotos, Messungen und erste Entdeckungen fest – auf Wunsch schon ab dem positiven Test." : {
+
+    },
+    "Herzschlag gehört" : {
+
+    },
+    "iCloud" : {
+
+    },
+    "iCloud ist nicht verfügbar. Das Tagebuch wird nur auf diesem Gerät gespeichert, bis du dich in iCloud anmeldest." : {
+
+    },
+    "Import" : {
+
+    },
+    "Kamera nicht verfügbar" : {
+
+    },
+    "Kamera wechseln" : {
+
+    },
+    "Keine gelöschten Einträge" : {
+
+    },
+    "Keine Werte" : {
+
+    },
+    "kg" : {
+
+    },
+    "Kind" : {
+
+    },
+    "Kind bearbeiten" : {
+
+    },
+    "Kind wechseln" : {
+
+    },
+    "Kopf %@" : {
+
+    },
+    "Kopfumfang" : {
+
+    },
+    "Los geht's" : {
+
+    },
+    "Löschen" : {
+
+    },
+    "Löschen fehlgeschlagen: %@" : {
+
+    },
+    "Mach jeden Monat ein Foto in derselben Pose – die Kamera blendet das letzte Monatsfoto zum Vergleich ein." : {
+
+    },
+    "Messung" : {
+
+    },
+    "Messung eintragen" : {
+
+    },
+    "Messungen" : {
+
+    },
+    "Messwert" : {
+
+    },
+    "Messwerte" : {
+
+    },
+    "Messwerte müssen größer als 0 sein." : {
+
+    },
+    "Mit dem errechneten Termin zeigt das Tagebuch bei Einträgen vor der Geburt die Schwangerschaftswoche." : {
+
+    },
+    "Mit Face ID sperren" : {
+
+    },
+    "Mit Partner:in teilen" : {
+
+    },
+    "Monatsfoto" : {
+
+    },
+    "Monatsfoto aufnehmen" : {
+
+    },
+    "Monatsfotos" : {
+
+    },
+    "Mutterpass" : {
+
+    },
+    "Nächste Erinnerung: %@" : {
+
+    },
+    "Name" : {
+
+    },
+    "Name (optional)" : {
+
+    },
+    "Name gefunden" : {
+
+    },
+    "Neue Entdeckung" : {
+
+    },
+    "Neue Messung" : {
+
+    },
+    "Neuer Eintrag" : {
+
+    },
+    "Neues Foto" : {
+
+    },
+    "Nicht angemeldet" : {
+
+    },
+    "Noch keine Einträge" : {
+
+    },
+    "Noch keine Messungen" : {
+
+    },
+    "Noch keine Monatsfotos" : {
+
+    },
+    "Notiz" : {
+
+    },
+    "OK" : {
+
+    },
+    "PDF" : {
+
+    },
+    "PDF erstellen" : {
+
+    },
+    "PDF teilen oder drucken" : {
+
+    },
+    "Positiver Schwangerschaftstest" : {
+
+    },
+    "Pro Lebensmonat eine Seite mit Monatsfoto, Messwerten und Entdeckungen." : {
+
+    },
+    "Profilfoto wählen" : {
+
+    },
+    "Schon geboren" : {
+
+    },
+    "Schwangerschaft" : {
+
+    },
+    "Sichern" : {
+
+    },
+    "Sorgerechtserklärung" : {
+
+    },
+    "SSW %lld+%lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "SSW %1$lld+%2$lld"
+          }
+        }
+      }
+    },
+    "Tagebuch" : {
+
+    },
+    "Tagebuch entsperren" : {
+
+    },
+    "Teilen nicht möglich" : {
+
+    },
+    "Titel (optional)" : {
+
+    },
+    "Trage Gewicht, Größe oder Kopfumfang ein, um die Entwicklung zu sehen." : {
+
+    },
+    "Uhrzeit" : {
+
+    },
+    "Ultraschall" : {
+
+    },
+    "Unbekannt" : {
+
+    },
+    "Unser Baby" : {
+
+    },
+    "Vaterschaftsanerkennung" : {
+
+    },
+    "Von" : {
+
+    },
+    "vor der Geburt" : {
+
+    },
+    "Vorhandene Einträge bleiben erhalten. Bei gleichen Einträgen gewinnt die jeweils neuere Version." : {
+
+    },
+    "Vorübergehend nicht verfügbar" : {
+
+    },
+    "Wachstum" : {
+
+    },
+    "Was hast du entdeckt?" : {
+
+    },
+    "Wert" : {
+
+    },
+    "Wiederherstellen" : {
+
+    },
+    "Willkommen beim Babytagebuch" : {
+
+    },
+    "Wöchentlich bis 3 Monate" : {
+
+    },
+    "Wurdest du eingeladen? Öffne einfach den Link aus der Einladung, dann erscheint das gemeinsame Tagebuch hier." : {
+
+    },
+    "Zeit für das Monatsfoto!" : {
+
+    },
+    "Zeitpunkt" : {
+
+    },
+    "Zeitraum" : {
+
+    },
+    "Zuletzt gelöscht" : {
+
+    },
+    "Zurücksetzen" : {
+
+    }
+  },
+  "version" : "1.0"
+}

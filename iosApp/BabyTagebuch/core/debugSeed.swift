@@ -1,0 +1,54 @@
+#if DEBUG
+import Shared
+import UIKit
+
+/// `-seedDemoData` fills an empty diary with sample entries for simulator checks.
+enum DebugSeed {
+    @MainActor
+    static func runIfRequested(environment: AppEnvironment, state: AppUiState) {
+        guard ProcessInfo.processInfo.arguments.contains("-seedDemoData"), !state.isLoading else { return }
+        let container = environment.container
+        guard let child = state.child else {
+            let birth = Calendar.current.date(byAdding: .month, value: -4, to: Date()) ?? Date()
+            let editor = container.childEditorViewModel(existing: nil, todayEpochDay: birth.epochDay)
+            editor.setName(name: "Mia")
+            editor.save()
+            return
+        }
+        guard !UserDefaults.standard.bool(forKey: "didSeed") else { return }
+        UserDefaults.standard.set(true, forKey: "didSeed")
+        let colors: [UIColor] = [.systemPink, .systemOrange, .systemTeal, .systemIndigo]
+        for month in 0..<4 {
+            let date = Calendar.current.date(byAdding: .day, value: 3, to: Calendar.current.date(byAdding: .month, value: month, to: child.birthDay ?? Date()) ?? Date()) ?? Date()
+            let photo = container.entryEditorViewModel(childId: child.id, entryId: nil, type: .photo)
+            photo.setOccurredAt(millis: date.epochMillis)
+            photo.setMonthlyPhoto(isMonthlyPhoto: true)
+            if let fileName = sampleImage(color: colors[month], label: "\(month + 1)") {
+                photo.addPhoto(fileName: fileName)
+            }
+            photo.save()
+            let measurement = container.entryEditorViewModel(childId: child.id, entryId: nil, type: .measurement)
+            measurement.setOccurredAt(millis: date.epochMillis + 3_600_000)
+            measurement.setWeightGrams(grams: KotlinInt(int: Int32(3400 + month * 850)))
+            measurement.setHeightMm(millimetres: KotlinInt(int: Int32(510 + month * 35)))
+            measurement.save()
+        }
+        let milestone = container.entryEditorViewModel(childId: child.id, entryId: nil, type: .milestone)
+        milestone.setTitle(title: "Erstes Lächeln")
+        milestone.setNote(note: "Beim Wickeln am Morgen, ganz bewusst!")
+        milestone.setOccurredAt(millis: (Calendar.current.date(byAdding: .day, value: 40, to: child.birthDay ?? Date()) ?? Date()).epochMillis)
+        milestone.save()
+    }
+
+    private static func sampleImage(color: UIColor, label: String) -> String? {
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 900, height: 1200)).image { context in
+            color.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 900, height: 1200))
+            let text = NSAttributedString(string: label, attributes: [.font: UIFont.systemFont(ofSize: 400, weight: .bold), .foregroundColor: UIColor.white])
+            text.draw(at: CGPoint(x: 330, y: 360))
+        }
+        guard let data = image.jpegData(compressionQuality: 0.8) else { return nil }
+        return try? PhotoStore.shared.save(data: data)
+    }
+}
+#endif

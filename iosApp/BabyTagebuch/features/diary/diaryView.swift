@@ -1,0 +1,244 @@
+import Shared
+import SwiftUI
+
+/// What the editor sheet should open with.
+struct EditorRequest: Identifiable {
+    let id = UUID()
+    let type: EntryType
+    var entryId: String?
+    var initialFileName: String?
+    var isMonthlyPhoto = false
+    var initialTitle: String?
+}
+
+struct DiaryView: View {
+    let environment: AppEnvironment
+    let holder: ViewModelHolder<DiaryViewModel, DiaryUiState>
+    let children: [Child]
+    let onSelectChild: (String) -> Void
+    @State private var editorRequest: EditorRequest?
+    @State private var isCameraPresented = false
+    @State private var isBirthPresented = false
+    @State private var didMarkBirth = false
+
+    var body: some View {
+        let state = holder.state
+        let isPregnant = state.child?.isBorn == false
+        // Before birth the overlay camera shows the last bump photo instead of the last monthly photo.
+        let overlayFileName = (isPregnant ? state.lastBumpPhoto : state.lastMonthlyPhoto)?.fileName
+        NavigationStack {
+            List {
+                if let child = state.child {
+                    DiaryHeaderView(child: child, profilePhoto: state.profilePhoto) {
+                        isBirthPresented = true
+                    }
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets())
+                }
+                ForEach(state.sections, id: \.lifeMonth) { section in
+                    Section(Formatting.section(lifeMonth: section.lifeMonth)) {
+                        ForEach(section.entries) { entry in
+                            Button {
+                                editorRequest = EditorRequest(type: entry.type, entryId: entry.id)
+                            } label: {
+                                EntryRowView(entry: entry, child: state.child)
+                            }
+                            .buttonStyle(.plain)
+                            .swipeActions {
+                                Button("Löschen", systemImage: "trash", role: .destructive) {
+                                    holder.viewModel.delete(entryId: entry.id)
+                                }
+                            }
+                            .contextMenu {
+                                Button("Bearbeiten", systemImage: "pencil") {
+                                    editorRequest = EditorRequest(type: entry.type, entryId: entry.id)
+                                }
+                                Button("Löschen", systemImage: "trash", role: .destructive) {
+                                    holder.viewModel.delete(entryId: entry.id)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            .overlay {
+                if state.isEmpty {
+                    ContentUnavailableView {
+                        Label("Noch keine Einträge", systemImage: "book")
+                    } description: {
+                        Text("Halte das erste Foto, eine Messung oder eine neue Entdeckung fest.")
+                    } actions: {
+                        Button("Ersten Eintrag anlegen") {
+                            editorRequest = EditorRequest(type: .photo)
+                        }
+                        .buttonStyle(.borderedProminent)
+                    }
+                }
+            }
+            .navigationTitle(state.child?.displayName ?? "")
+            .toolbar {
+                if children.count > 1 {
+                    ToolbarItem(placement: .topBarLeading) {
+                        Menu {
+                            ForEach(children, id: \.id) { child in
+                                Button(child.displayName) { onSelectChild(child.id) }
+                            }
+                        } label: {
+                            Label("Kind wechseln", systemImage: "person.2")
+                        }
+                    }
+                }
+                ToolbarItem(placement: .primaryAction) {
+                    AddEntryMenu(
+                        isPregnant: isPregnant,
+                        onSelect: { editorRequest = EditorRequest(type: $0) },
+                        onTemplate: { editorRequest = EditorRequest(type: $0.type, initialTitle: $0.title) },
+                        onMonthlyPhoto: { isCameraPresented = true }
+                    )
+                }
+            }
+            .sheet(item: $editorRequest) { request in
+                EntryEditorView(
+                    environment: environment,
+                    childId: state.child?.id ?? "",
+                    request: request,
+                    overlayFileName: overlayFileName,
+                    isPregnant: isPregnant
+                )
+            }
+            .sheet(isPresented: $isBirthPresented, onDismiss: openBirthMeasurement) {
+                if let child = state.child {
+                    NavigationStack {
+                        ChildEditorView(
+                            environment: environment,
+                            existing: child,
+                            profilePhoto: state.profilePhoto,
+                            marksBirth: true,
+                            onSaved: { didMarkBirth = true }
+                        )
+                    }
+                }
+            }
+            .fullScreenCover(isPresented: $isCameraPresented) {
+                OverlayCameraView(overlayFileName: overlayFileName) { fileName in
+                    isCameraPresented = false
+                    if let fileName {
+                        editorRequest = EditorRequest(type: .photo, initialFileName: fileName, isMonthlyPhoto: true)
+                    }
+                }
+            }
+        }
+    }
+
+    /// After "Baby ist da" the birth weight and length are recorded right away.
+    private func openBirthMeasurement() {
+        guard didMarkBirth else { return }
+        didMarkBirth = false
+        editorRequest = EditorRequest(type: .measurement, initialTitle: String(localized: "Geburt"))
+    }
+}
+
+/// Pre-filled entry for pregnancy events; built on the existing entry types.
+struct EntryTemplate: Identifiable {
+    let title: String
+    let type: EntryType
+    let symbol: String
+    var id: String { title }
+
+    static let pregnancyEvents = [
+        EntryTemplate(title: String(localized: "Positiver Schwangerschaftstest"), type: .photo, symbol: "checkmark.seal"),
+        EntryTemplate(title: String(localized: "Ultraschall"), type: .photo, symbol: "waveform.path.ecg"),
+        EntryTemplate(title: String(localized: "Herzschlag gehört"), type: .milestone, symbol: "heart"),
+        EntryTemplate(title: String(localized: "Geschlecht erfahren"), type: .milestone, symbol: "questionmark.circle"),
+        EntryTemplate(title: String(localized: "Erste Tritte gespürt"), type: .milestone, symbol: "hand.wave"),
+        EntryTemplate(title: String(localized: "Name gefunden"), type: .milestone, symbol: "character.cursor.ibeam"),
+    ]
+
+    // Milestones, so the scan/photo stays optional.
+    static let documents = [
+        EntryTemplate(title: String(localized: "Mutterpass"), type: .milestone, symbol: "book.closed"),
+        EntryTemplate(title: String(localized: "Vaterschaftsanerkennung"), type: .milestone, symbol: "doc.text"),
+        EntryTemplate(title: String(localized: "Sorgerechtserklärung"), type: .milestone, symbol: "doc.text"),
+    ]
+}
+
+struct AddEntryMenu: View {
+    let isPregnant: Bool
+    let onSelect: (EntryType) -> Void
+    let onTemplate: (EntryTemplate) -> Void
+    let onMonthlyPhoto: () -> Void
+
+    var body: some View {
+        Menu {
+            if isPregnant {
+                Button("Bauchfoto aufnehmen", systemImage: "camera.viewfinder", action: onMonthlyPhoto)
+            } else {
+                Button("Monatsfoto aufnehmen", systemImage: "camera.viewfinder", action: onMonthlyPhoto)
+            }
+            Button("Foto", systemImage: "photo") { onSelect(.photo) }
+            Button("Messung", systemImage: "ruler") { onSelect(.measurement) }
+            Button("Entdeckung", systemImage: "sparkles") { onSelect(.milestone) }
+            Menu("Schwangerschaft", systemImage: "figure.and.child.holdinghands") {
+                templateButtons(EntryTemplate.pregnancyEvents)
+                Menu("Dokumente", systemImage: "doc.text") {
+                    templateButtons(EntryTemplate.documents)
+                }
+            }
+        } label: {
+            Label("Neuer Eintrag", systemImage: "plus")
+        }
+    }
+
+    private func templateButtons(_ templates: [EntryTemplate]) -> some View {
+        ForEach(templates) { template in
+            Button(template.title, systemImage: template.symbol) { onTemplate(template) }
+        }
+    }
+}
+
+private struct DiaryHeaderView: View {
+    let child: Child
+    let profilePhoto: Photo?
+    let onBorn: () -> Void
+
+    var body: some View {
+        HStack(spacing: 16) {
+            Group {
+                if let profilePhoto {
+                    PhotoThumbnail(fileName: profilePhoto.fileName, maxPixelSize: 200)
+                } else {
+                    Image(systemName: "person.crop.circle.fill")
+                        .resizable()
+                        .foregroundStyle(.tint)
+                }
+            }
+            .frame(width: 64, height: 64)
+            .clipShape(Circle())
+            VStack(alignment: .leading, spacing: 2) {
+                if let birthDay = child.birthDay {
+                    Text(Formatting.age(birth: birthDay, at: Date()))
+                        .font(.headline)
+                    Text("geboren am \(birthDay.formatted(date: .long, time: .omitted))")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                } else {
+                    Text(child.pregnancyWeek(at: Date()) ?? String(localized: "Schwangerschaft"))
+                        .font(.headline)
+                    if let dueDay = child.dueDay {
+                        Text("ET \(dueDay.formatted(date: .long, time: .omitted))")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            Spacer()
+            if !child.isBorn {
+                Button("Baby ist da!", action: onBorn)
+                    .buttonStyle(.borderedProminent)
+            }
+        }
+        .padding(.vertical, 8)
+        // Keep the "Baby ist da" button reachable on its own.
+        .accessibilityElement(children: child.isBorn ? .combine : .contain)
+    }
+}

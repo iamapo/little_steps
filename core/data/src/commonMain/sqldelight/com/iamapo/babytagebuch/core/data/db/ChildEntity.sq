@@ -1,0 +1,36 @@
+CREATE TABLE ChildEntity (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    birthDateEpochDay INTEGER,
+    updatedAt INTEGER NOT NULL,
+    deletedAt INTEGER,
+    isDirty INTEGER NOT NULL DEFAULT 1,
+    dueDateEpochDay INTEGER
+);
+
+selectActive:
+SELECT * FROM ChildEntity WHERE deletedAt IS NULL ORDER BY COALESCE(birthDateEpochDay, dueDateEpochDay);
+
+selectAll:
+SELECT * FROM ChildEntity;
+
+selectById:
+SELECT * FROM ChildEntity WHERE id = ?;
+
+selectDirty:
+SELECT id FROM ChildEntity WHERE isDirty = 1;
+
+upsert:
+INSERT OR REPLACE INTO ChildEntity VALUES ?;
+
+markSynced:
+UPDATE ChildEntity SET isDirty = 0 WHERE id = ? AND updatedAt = ?;
+
+markDirty:
+UPDATE ChildEntity SET isDirty = 1 WHERE id = ?;
+
+deleteById:
+DELETE FROM ChildEntity WHERE id = ?;
+
+deleteAll:
+DELETE FROM ChildEntity;

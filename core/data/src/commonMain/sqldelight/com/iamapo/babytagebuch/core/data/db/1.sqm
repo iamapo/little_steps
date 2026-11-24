@@ -1,0 +1,17 @@
+-- v1 -> v2: pregnancy diary. Birth date becomes optional (SQLite cannot drop NOT NULL, so rebuild), due date added.
+CREATE TABLE ChildEntity_new (
+    id TEXT NOT NULL PRIMARY KEY,
+    name TEXT NOT NULL,
+    birthDateEpochDay INTEGER,
+    updatedAt INTEGER NOT NULL,
+    deletedAt INTEGER,
+    isDirty INTEGER NOT NULL DEFAULT 1,
+    dueDateEpochDay INTEGER
+);
+
+INSERT INTO ChildEntity_new (id, name, birthDateEpochDay, updatedAt, deletedAt, isDirty)
+SELECT id, name, birthDateEpochDay, updatedAt, deletedAt, isDirty FROM ChildEntity;
+
+DROP TABLE ChildEntity;
+
+ALTER TABLE ChildEntity_new RENAME TO ChildEntity;

@@ -1,0 +1,13 @@
+CREATE TABLE SettingEntity (
+    key TEXT NOT NULL PRIMARY KEY,
+    value TEXT NOT NULL
+);
+
+selectByKey:
+SELECT value FROM SettingEntity WHERE key = ?;
+
+upsert:
+INSERT OR REPLACE INTO SettingEntity VALUES (?, ?);
+
+deleteAll:
+DELETE FROM SettingEntity;

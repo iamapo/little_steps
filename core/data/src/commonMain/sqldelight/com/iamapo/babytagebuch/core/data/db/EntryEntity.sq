@@ -1,0 +1,53 @@
+CREATE TABLE EntryEntity (
+    id TEXT NOT NULL PRIMARY KEY,
+    childId TEXT NOT NULL,
+    type TEXT NOT NULL,
+    occurredAt INTEGER NOT NULL,
+    title TEXT NOT NULL,
+    note TEXT NOT NULL,
+    isMonthlyPhoto INTEGER NOT NULL,
+    weightGrams INTEGER,
+    heightMm INTEGER,
+    headCircumferenceMm INTEGER,
+    updatedAt INTEGER NOT NULL,
+    deletedAt INTEGER,
+    isDirty INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE INDEX EntryEntity_child ON EntryEntity(childId, occurredAt);
+
+selectActive:
+SELECT * FROM EntryEntity WHERE childId = ? AND deletedAt IS NULL ORDER BY occurredAt DESC;
+
+selectDeleted:
+SELECT * FROM EntryEntity WHERE childId = ? AND deletedAt IS NOT NULL ORDER BY deletedAt DESC;
+
+selectAll:
+SELECT * FROM EntryEntity;
+
+selectById:
+SELECT * FROM EntryEntity WHERE id = ?;
+
+selectDirty:
+SELECT id, childId FROM EntryEntity WHERE isDirty = 1;
+
+selectPurgeable:
+SELECT id, childId FROM EntryEntity WHERE deletedAt IS NOT NULL AND deletedAt < ?;
+
+upsert:
+INSERT OR REPLACE INTO EntryEntity VALUES ?;
+
+markSynced:
+UPDATE EntryEntity SET isDirty = 0 WHERE id = ? AND updatedAt = ?;
+
+markChildDirty:
+UPDATE EntryEntity SET isDirty = 1 WHERE childId = ?;
+
+deleteById:
+DELETE FROM EntryEntity WHERE id = ?;
+
+deleteByChild:
+DELETE FROM EntryEntity WHERE childId = ?;
+
+deleteAll:
+DELETE FROM EntryEntity;

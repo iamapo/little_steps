@@ -1,0 +1,10 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+*.iml
+.idea/
+DerivedData/
+.DS_Store
+**/xcuserdata/
+iosApp/BabyTagebuch.xcodeproj/
