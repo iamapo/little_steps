@@ -46,6 +46,9 @@ enum BackupArchive {
         var sortIndex: Int
         var updatedAt: Int64
         var deletedAt: Int64?
+        // Optional, so backups from before the location field still decode.
+        var latitude: Double?
+        var longitude: Double?
     }
 
     enum ArchiveError: LocalizedError {
@@ -93,7 +96,8 @@ enum BackupArchive {
             photos: snapshot.photos.map {
                 PhotoDto(
                     id: $0.id, childId: $0.childId, ownerId: $0.ownerId, fileName: $0.fileName,
-                    sortIndex: Int($0.sortIndex), updatedAt: $0.updatedAt, deletedAt: $0.deletedAt?.int64Value
+                    sortIndex: Int($0.sortIndex), updatedAt: $0.updatedAt, deletedAt: $0.deletedAt?.int64Value,
+                    latitude: $0.latitude?.doubleValue, longitude: $0.longitude?.doubleValue
                 )
             }
         )
@@ -180,7 +184,8 @@ enum BackupArchive {
             photos: document.photos.map {
                 Photo(
                     id: $0.id, childId: $0.childId, ownerId: $0.ownerId, fileName: $0.fileName,
-                    sortIndex: Int32($0.sortIndex), updatedAt: $0.updatedAt, deletedAt: KotlinLong.from($0.deletedAt)
+                    sortIndex: Int32($0.sortIndex), updatedAt: $0.updatedAt, deletedAt: KotlinLong.from($0.deletedAt),
+                    latitude: KotlinDouble.from($0.latitude), longitude: KotlinDouble.from($0.longitude)
                 )
             }
         )

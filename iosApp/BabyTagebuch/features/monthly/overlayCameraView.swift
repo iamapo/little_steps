@@ -1,4 +1,5 @@
 @preconcurrency import AVFoundation
+import CoreLocation
 import SwiftUI
 
 /// Full-screen camera. With an overlay file the last monthly photo is shown semi-transparently for the same pose.
@@ -108,6 +109,8 @@ final class CameraModel: NSObject {
     private var position: AVCaptureDevice.Position = .back
     private var continuation: CheckedContinuation<Data?, Never>?
     private let sessionQueue = DispatchQueue(label: "camera.session")
+    // Only the latest fix is read at capture time, so no delegate is needed.
+    private let locationManager = CLLocationManager()
 
     func start() async {
         guard await AVCaptureDevice.requestAccess(for: .video) else {
@@ -119,11 +122,14 @@ final class CameraModel: NSObject {
         isAvailable = true
         let session = session
         sessionQueue.async { session.startRunning() }
+        locationManager.requestWhenInUseAuthorization()
+        locationManager.startUpdatingLocation()
     }
 
     func stop() {
         let session = session
         sessionQueue.async { session.stopRunning() }
+        locationManager.stopUpdatingLocation()
     }
 
     func switchCamera() {
@@ -158,10 +164,14 @@ final class CameraModel: NSObject {
         let settings = output.availablePhotoCodecTypes.contains(.hevc)
             ? AVCapturePhotoSettings(format: [AVVideoCodecKey: AVVideoCodecType.hevc])
             : AVCapturePhotoSettings()
-        return await withCheckedContinuation { continuation in
+        let data = await withCheckedContinuation { continuation in
             self.continuation = continuation
             output.capturePhoto(with: settings, delegate: self)
         }
+        guard let data, let location = locationManager.location else {
+            return data
+        }
+        return PhotoStore.addingLocation(location, to: data)
     }
 }
 

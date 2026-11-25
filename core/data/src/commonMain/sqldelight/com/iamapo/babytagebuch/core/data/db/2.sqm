@@ -1,0 +1,4 @@
+-- v2 -> v3: capture location of photos for a later map in the book export.
+ALTER TABLE PhotoEntity ADD COLUMN latitude REAL;
+
+ALTER TABLE PhotoEntity ADD COLUMN longitude REAL;

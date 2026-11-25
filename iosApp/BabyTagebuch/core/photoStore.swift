@@ -1,4 +1,6 @@
+import CoreLocation
 import ImageIO
+import Photos
 import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
@@ -83,6 +85,98 @@ final class PhotoStore: @unchecked Sendable {
         let image = UIImage(cgImage: cgImage)
         thumbnailCache.setObject(image, forKey: key)
         return image
+    }
+
+    /// Asks once for library access; true if at least limited access is granted.
+    static func requestLibraryAccess() async -> Bool {
+        var status = PHPhotoLibrary.authorizationStatus(for: .readWrite)
+        if status == .notDetermined {
+            status = await PHPhotoLibrary.requestAuthorization(for: .readWrite)
+        }
+        return status == .authorized || status == .limited
+    }
+
+    /// Capture location of a library asset; nil without access or when the photo has none.
+    static func libraryLocation(of itemIdentifier: String?) -> CLLocation? {
+        guard let itemIdentifier else {
+            return nil
+        }
+        return PHAsset.fetchAssets(withLocalIdentifiers: [itemIdentifier], options: nil).firstObject?.location
+    }
+
+    /// Writes the location into the GPS metadata without re-encoding the image; returns the input on failure.
+    static func addingLocation(_ location: CLLocation, to data: Data) -> Data {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let type = CGImageSourceGetType(source)
+        else {
+            return data
+        }
+        let coordinate = location.coordinate
+        let gps: [CFString: Any] = [
+            kCGImagePropertyGPSLatitude: abs(coordinate.latitude),
+            kCGImagePropertyGPSLatitudeRef: coordinate.latitude >= 0 ? "N" : "S",
+            kCGImagePropertyGPSLongitude: abs(coordinate.longitude),
+            kCGImagePropertyGPSLongitudeRef: coordinate.longitude >= 0 ? "E" : "W",
+            kCGImagePropertyGPSHPositioningError: location.horizontalAccuracy,
+        ]
+        let output = NSMutableData()
+        guard let destination = CGImageDestinationCreateWithData(output, type, 1, nil) else {
+            return data
+        }
+        let options = [kCGImageDestinationMetadata: gpsMetadata(gps, base: source)] as CFDictionary
+        guard CGImageDestinationCopyImageSource(destination, source, options, nil) else {
+            return data
+        }
+        return output as Data
+    }
+
+    /// Capture location from the file's GPS metadata, nil if it has none.
+    static func location(of data: Data) -> CLLocationCoordinate2D? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let gps = properties[kCGImagePropertyGPSDictionary] as? [CFString: Any],
+              let latitude = gps[kCGImagePropertyGPSLatitude] as? Double,
+              let longitude = gps[kCGImagePropertyGPSLongitude] as? Double
+        else {
+            return nil
+        }
+        let latitudeSign: Double = gps[kCGImagePropertyGPSLatitudeRef] as? String == "S" ? -1 : 1
+        let longitudeSign: Double = gps[kCGImagePropertyGPSLongitudeRef] as? String == "W" ? -1 : 1
+        return CLLocationCoordinate2D(latitude: latitude * latitudeSign, longitude: longitude * longitudeSign)
+    }
+
+    private static func gpsMetadata(_ gps: [CFString: Any], base source: CGImageSource) -> CGImageMetadata {
+        let metadata = CGImageSourceCopyMetadataAtIndex(source, 0, nil).flatMap { CGImageMetadataCreateMutableCopy($0) }
+            ?? CGImageMetadataCreateMutable()
+        for (key, value) in gps {
+            _ = CGImageMetadataSetValueMatchingImageProperty(
+                metadata,
+                kCGImagePropertyGPSDictionary,
+                key,
+                value as CFTypeRef
+            )
+        }
+        return metadata
+    }
+
+    /// Capture time from EXIF (DateTimeOriginal + OffsetTimeOriginal), nil if the file has none.
+    static func captureDate(of data: Data) -> Date? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let exif = properties[kCGImagePropertyExifDictionary] as? [CFString: Any],
+              let dateTime = exif[kCGImagePropertyExifDateTimeOriginal] as? String
+        else {
+            return nil
+        }
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        // Without an offset the camera's local time is the best guess for the device's time zone.
+        if let offset = exif[kCGImagePropertyExifOffsetTimeOriginal] as? String {
+            formatter.dateFormat = "yyyy:MM:dd HH:mm:ssxxx"
+            return formatter.date(from: dateTime + offset)
+        }
+        formatter.dateFormat = "yyyy:MM:dd HH:mm:ss"
+        return formatter.date(from: dateTime)
     }
 
     private func fileExtension(for data: Data) -> String {

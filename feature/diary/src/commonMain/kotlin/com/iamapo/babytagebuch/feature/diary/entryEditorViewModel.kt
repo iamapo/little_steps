@@ -77,7 +77,11 @@ class EntryEditorViewModel(
 
     fun setHeadCircumferenceMm(millimetres: Int?) = edit { copy(headCircumferenceMm = millimetres) }
 
-    fun addPhoto(fileName: String) {
+    fun addPhoto(
+        fileName: String,
+        latitude: Double?,
+        longitude: Double?,
+    ) {
         addedFileNameSet += fileName
         edit {
             copy(
@@ -88,6 +92,8 @@ class EntryEditorViewModel(
                     fileName = fileName,
                     sortIndex = photos.size,
                     updatedAt = 0,
+                    latitude = latitude,
+                    longitude = longitude,
                 ),
             )
         }

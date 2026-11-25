@@ -11,6 +11,8 @@ struct EntryEditorView: View {
     @State private var pickerItems: [PhotosPickerItem] = []
     @State private var isCameraPresented = false
     @State private var didApplyRequest = false
+    /// Earliest capture time of the photos picked from the library, offered as entry date.
+    @State private var suggestedDate: Date?
     @Environment(\.dismiss) private var dismiss
 
     init(
@@ -53,6 +55,16 @@ struct EntryEditorView: View {
                         ),
                         in: ...Date()
                     )
+                    if let suggestedDate, suggestedDate.epochMillis / 60_000 != entry.occurredAt / 60_000 {
+                        Button {
+                            viewModel.setOccurredAt(millis: suggestedDate.epochMillis)
+                        } label: {
+                            Label(
+                                "Aufnahmezeit übernehmen: \(suggestedDate.formatted(date: .abbreviated, time: .shortened))",
+                                systemImage: "clock.arrow.circlepath"
+                            )
+                        }
+                    }
                     if entry.type == .photo {
                         Toggle(isPregnant ? "Bauchfoto" : "Monatsfoto", isOn: Binding(get: { entry.isMonthlyPhoto }, set: { viewModel.setMonthlyPhoto(isMonthlyPhoto: $0) }))
                     }
@@ -111,7 +123,7 @@ struct EntryEditorView: View {
                 OverlayCameraView(overlayFileName: entry.isMonthlyPhoto ? overlayFileName : nil) { fileName in
                     isCameraPresented = false
                     if let fileName {
-                        viewModel.addPhoto(fileName: fileName)
+                        addCameraPhoto(fileName)
                     }
                 }
             }
@@ -119,7 +131,7 @@ struct EntryEditorView: View {
                 guard !didApplyRequest else { return }
                 didApplyRequest = true
                 if let fileName = request.initialFileName {
-                    viewModel.addPhoto(fileName: fileName)
+                    addCameraPhoto(fileName)
                 }
                 if request.isMonthlyPhoto {
                     viewModel.setMonthlyPhoto(isMonthlyPhoto: true)
@@ -157,7 +169,8 @@ struct EntryEditorView: View {
                     .padding(.vertical, 4)
                 }
             }
-            PhotosPicker(selection: $pickerItems, maxSelectionCount: 10, matching: .images) {
+            // The shared library gives item identifiers, needed to read the capture location.
+            PhotosPicker(selection: $pickerItems, maxSelectionCount: 10, matching: .images, photoLibrary: .shared()) {
                 Label("Aus Mediathek wählen", systemImage: "photo.on.rectangle")
             }
             Button {
@@ -172,13 +185,36 @@ struct EntryEditorView: View {
 
     private func importPickerItems(_ items: [PhotosPickerItem]) async {
         guard !items.isEmpty else { return }
+        let canReadLocation = await PhotoStore.requestLibraryAccess()
         for item in items {
             if let data = try? await item.loadTransferable(type: Data.self),
                let fileName = try? PhotoStore.shared.save(data: data) {
-                holder.viewModel.addPhoto(fileName: fileName)
+                // The file's own GPS data covers photos the picker passes on with location.
+                let libraryCoordinate = canReadLocation ? PhotoStore.libraryLocation(of: item.itemIdentifier)?.coordinate : nil
+                let coordinate = libraryCoordinate ?? PhotoStore.location(of: data)
+                holder.viewModel.addPhoto(
+                    fileName: fileName,
+                    latitude: KotlinDouble.from(coordinate?.latitude),
+                    longitude: KotlinDouble.from(coordinate?.longitude)
+                )
+                // Future dates would fall outside the DatePicker range.
+                if let captureDate = PhotoStore.captureDate(of: data), captureDate <= Date() {
+                    suggestedDate = min(suggestedDate ?? captureDate, captureDate)
+                }
             }
         }
         pickerItems = []
+    }
+
+    /// Camera photos carry their location in the file's GPS metadata.
+    private func addCameraPhoto(_ fileName: String) {
+        let data = try? Data(contentsOf: PhotoStore.shared.url(for: fileName))
+        let coordinate = data.flatMap { PhotoStore.location(of: $0) }
+        holder.viewModel.addPhoto(
+            fileName: fileName,
+            latitude: KotlinDouble.from(coordinate?.latitude),
+            longitude: KotlinDouble.from(coordinate?.longitude)
+        )
     }
 
     private func title(for entry: Entry, isNew: Bool) -> String {

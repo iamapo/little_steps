@@ -25,7 +25,7 @@ enum DebugSeed {
             photo.setOccurredAt(millis: date.epochMillis)
             photo.setMonthlyPhoto(isMonthlyPhoto: true)
             if let fileName = sampleImage(color: colors[month], label: "\(month + 1)") {
-                photo.addPhoto(fileName: fileName)
+                photo.addPhoto(fileName: fileName, latitude: nil, longitude: nil)
             }
             photo.save()
             let measurement = container.entryEditorViewModel(childId: child.id, entryId: nil, type: .measurement)

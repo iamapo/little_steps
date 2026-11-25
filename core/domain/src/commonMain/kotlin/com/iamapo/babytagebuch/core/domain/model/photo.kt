@@ -12,4 +12,7 @@ data class Photo(
     val sortIndex: Int,
     val updatedAt: Long,
     val deletedAt: Long? = null,
+    /** Capture location (WGS84) from the photo library, null if unknown. */
+    val latitude: Double? = null,
+    val longitude: Double? = null,
 )

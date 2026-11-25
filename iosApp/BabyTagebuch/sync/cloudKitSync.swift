@@ -186,6 +186,8 @@ final class CloudKitSync: NSObject, CloudSyncGateway, @unchecked Sendable {
                 record["sortIndex"] = Int64(photo.sortIndex)
                 record["updatedAt"] = photo.updatedAt
                 record["deletedAt"] = photo.deletedAt?.int64Value
+                record["latitude"] = photo.latitude?.doubleValue
+                record["longitude"] = photo.longitude?.doubleValue
                 // Tombstones drop the asset right away to free the owner's iCloud storage.
                 if photo.deletedAt == nil, photoStore.exists(photo.fileName) {
                     record["asset"] = CKAsset(fileURL: photoStore.url(for: photo.fileName))
@@ -252,7 +254,9 @@ final class CloudKitSync: NSObject, CloudSyncGateway, @unchecked Sendable {
                     fileName: fileName,
                     sortIndex: Int32(record["sortIndex"] as? Int64 ?? 0),
                     updatedAt: updatedAt,
-                    deletedAt: deletedAt
+                    deletedAt: deletedAt,
+                    latitude: KotlinDouble.from(record["latitude"] as? Double),
+                    longitude: KotlinDouble.from(record["longitude"] as? Double)
                 )
                 // File first, so the UI never shows a row whose image is missing for long.
                 if let asset = record["asset"] as? CKAsset, let url = asset.fileURL, !photoStore.exists(fileName) {

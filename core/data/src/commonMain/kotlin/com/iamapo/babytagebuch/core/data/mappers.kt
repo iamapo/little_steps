@@ -67,6 +67,8 @@ internal fun PhotoEntity.toDomain() = Photo(
     sortIndex = sortIndex.toInt(),
     updatedAt = updatedAt,
     deletedAt = deletedAt,
+    latitude = latitude,
+    longitude = longitude,
 )
 
 internal fun Photo.toEntity(isDirty: Boolean) = PhotoEntity(
@@ -78,6 +80,8 @@ internal fun Photo.toEntity(isDirty: Boolean) = PhotoEntity(
     updatedAt = updatedAt,
     deletedAt = deletedAt,
     isDirty = isDirty.toLong(),
+    latitude = latitude,
+    longitude = longitude,
 )
 
 private fun Boolean.toLong() = if (this) 1L else 0L

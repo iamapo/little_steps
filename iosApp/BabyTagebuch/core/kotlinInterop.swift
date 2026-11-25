@@ -41,6 +41,12 @@ extension KotlinLong {
     }
 }
 
+extension KotlinDouble {
+    static func from(_ value: Double?) -> KotlinDouble? {
+        value.map { KotlinDouble(double: $0) }
+    }
+}
+
 extension Child {
     /// Nil while pregnant.
     var birthDay: Date? {
