@@ -123,6 +123,7 @@ struct ChildEditorView: View {
                 .font(.footnote)
             }
         }
+        .appBackground()
         .navigationTitle(isOnboarding ? "Dein Baby" : marksBirth ? "Baby ist da!" : "Kind bearbeiten")
         .navigationBarTitleDisplayMode(isOnboarding ? .large : .inline)
         .toolbar {

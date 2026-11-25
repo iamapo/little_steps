@@ -8,13 +8,13 @@ struct MonthlyGalleryView: View {
     @State private var editorRequest: EditorRequest?
     @State private var selectedMonth: Int32?
 
-    private let columns = [GridItem(.adaptive(minimum: 150), spacing: 4)]
+    private let columns = [GridItem(.adaptive(minimum: 150), spacing: 12)]
 
     var body: some View {
         let state = holder.state
         NavigationStack {
             ScrollView {
-                LazyVGrid(columns: columns, spacing: 4) {
+                LazyVGrid(columns: columns, spacing: 12) {
                     ForEach(state.monthlyPhotos, id: \.lifeMonth) { item in
                         Button {
                             selectedMonth = item.lifeMonth
@@ -22,7 +22,7 @@ struct MonthlyGalleryView: View {
                             PhotoThumbnail(fileName: item.photo.fileName, maxPixelSize: 500)
                                 .frame(minWidth: 0, maxWidth: .infinity)
                                 .aspectRatio(3 / 4, contentMode: .fill)
-                                .clipped()
+                                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                                 .overlay(alignment: .bottomLeading) {
                                     Text("\(item.lifeMonth + 1). Monat")
                                         .font(.caption.bold())
@@ -36,7 +36,9 @@ struct MonthlyGalleryView: View {
                         .accessibilityLabel(Formatting.lifeMonth(item.lifeMonth))
                     }
                 }
+                .padding(.horizontal, 16)
             }
+            .background(Color.appBackground)
             .overlay {
                 if state.monthlyPhotos.isEmpty {
                     ContentUnavailableView {

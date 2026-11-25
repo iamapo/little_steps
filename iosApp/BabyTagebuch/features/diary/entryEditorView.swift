@@ -82,6 +82,7 @@ struct EntryEditorView: View {
                     }
                 }
             }
+            .appBackground()
             .navigationTitle(title(for: entry, isNew: state.isNew))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

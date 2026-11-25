@@ -37,6 +37,7 @@ struct DeletedEntriesView: View {
                 ContentUnavailableView("Keine gelöschten Einträge", systemImage: "trash")
             }
         }
+        .appBackground()
         .navigationTitle("Zuletzt gelöscht")
     }
 }

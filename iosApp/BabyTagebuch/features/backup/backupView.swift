@@ -81,6 +81,7 @@ struct BackupView: View {
                     .controlSize(.large)
             }
         }
+        .appBackground()
         .navigationTitle("Backup")
         .fileImporter(isPresented: $isImporterPresented, allowedContentTypes: [.zip]) { result in
             if case let .success(url) = result {

@@ -36,7 +36,7 @@ struct DiaryView: View {
                     .listRowInsets(EdgeInsets())
                 }
                 ForEach(state.sections, id: \.lifeMonth) { section in
-                    Section(Formatting.section(lifeMonth: section.lifeMonth)) {
+                    Section {
                         ForEach(section.entries) { entry in
                             Button {
                                 editorRequest = EditorRequest(type: entry.type, entryId: entry.id)
@@ -57,10 +57,18 @@ struct DiaryView: View {
                                     holder.viewModel.delete(entryId: entry.id)
                                 }
                             }
+                            .listRowBackground(Color.cardBackground)
+                            .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
                         }
+                    } header: {
+                        Text(Formatting.section(lifeMonth: section.lifeMonth))
+                            .sectionTitleStyle()
                     }
                 }
             }
+            // Row spacing turns each entry into its own rounded card.
+            .listRowSpacing(12)
+            .appBackground()
             .overlay {
                 if state.isEmpty {
                     ContentUnavailableView {
@@ -214,10 +222,11 @@ private struct DiaryHeaderView: View {
             }
             .frame(width: 64, height: 64)
             .clipShape(Circle())
+            .overlay(Circle().stroke(Color.cardBackground, lineWidth: 3))
             VStack(alignment: .leading, spacing: 2) {
                 if let birthDay = child.birthDay {
                     Text(Formatting.age(birth: birthDay, at: Date()))
-                        .font(.headline)
+                        .font(.title3)
                     Text("geboren am \(birthDay.formatted(date: .long, time: .omitted))")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)

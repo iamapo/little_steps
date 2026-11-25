@@ -7,6 +7,8 @@ enum DebugSeed {
     @MainActor
     static func runIfRequested(environment: AppEnvironment, state: AppUiState) {
         guard ProcessInfo.processInfo.arguments.contains("-seedDemoData"), !state.isLoading else { return }
+        // Seed once per install, so a reset in the app really ends at onboarding.
+        guard !UserDefaults.standard.bool(forKey: "didSeed") else { return }
         let container = environment.container
         guard let child = state.child else {
             let birth = Calendar.current.date(byAdding: .month, value: -4, to: Date()) ?? Date()
@@ -15,7 +17,6 @@ enum DebugSeed {
             editor.save()
             return
         }
-        guard !UserDefaults.standard.bool(forKey: "didSeed") else { return }
         UserDefaults.standard.set(true, forKey: "didSeed")
         let colors: [UIColor] = [.systemPink, .systemOrange, .systemTeal, .systemIndigo]
         for month in 0..<4 {

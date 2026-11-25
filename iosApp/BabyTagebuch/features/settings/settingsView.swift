@@ -129,6 +129,7 @@ struct SettingsView: View {
                     }
                 }
             }
+            .appBackground()
             .navigationTitle("Einstellungen")
             .sheet(item: $share) { share in
                 CloudSharingView(share: share, container: environment.cloudSync.container)

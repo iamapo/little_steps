@@ -53,6 +53,7 @@ struct MemoryBookView: View {
                 ProgressView().controlSize(.large)
             }
         }
+        .appBackground()
         .navigationTitle("Erinnerungsbuch")
         .onChange(of: fromMonth) { pdfURL = nil }
         .onChange(of: toMonth) { pdfURL = nil }

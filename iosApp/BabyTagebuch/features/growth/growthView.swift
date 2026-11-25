@@ -40,12 +40,20 @@ struct GrowthView: View {
                     .listRowBackground(Color.clear)
                     .listRowInsets(EdgeInsets())
 
-                    chart(points: points(for: metric, in: state))
-                        .frame(height: 240)
-                        .padding(.vertical, 8)
+                    let metricPoints = points(for: metric, in: state)
+                    VStack(alignment: .leading, spacing: 12) {
+                        if let latest = metricPoints.last {
+                            Text(formatted(latest.value))
+                                .font(.largeTitle)
+                        }
+                        chart(points: metricPoints)
+                            .frame(height: 240)
+                    }
+                    .padding(.vertical, 8)
+                    .listRowBackground(Color.cardBackground)
                 }
 
-                Section("Messungen") {
+                Section {
                     ForEach(state.measurements) { entry in
                         Button {
                             editorRequest = EditorRequest(type: .measurement, entryId: entry.id)
@@ -53,9 +61,15 @@ struct GrowthView: View {
                             EntryRowView(entry: entry)
                         }
                         .buttonStyle(.plain)
+                        .listRowBackground(Color.cardBackground)
                     }
+                } header: {
+                    Text("Messungen")
+                        .sectionTitleStyle()
                 }
             }
+            .listRowSpacing(12)
+            .appBackground()
             .overlay {
                 if state.measurements.isEmpty {
                     ContentUnavailableView {
@@ -88,6 +102,10 @@ struct GrowthView: View {
         case .height: state.heights
         case .head: state.headCircumferences
         }
+    }
+
+    private func formatted(_ value: Int32) -> String {
+        metric == .weight ? Formatting.weight(grams: value) : Formatting.length(millimetres: value)
     }
 
     private func chart(points: [GrowthPoint]) -> some View {

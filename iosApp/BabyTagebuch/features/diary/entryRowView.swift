@@ -7,23 +7,35 @@ struct EntryRowView: View {
     var child: Child?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(alignment: .firstTextBaseline) {
-                Label {
-                    Text(headline)
-                        .font(.headline)
-                } icon: {
-                    Image(systemName: Self.symbol(for: entry.type))
-                        .foregroundStyle(.tint)
-                }
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 12) {
+                Image(systemName: Self.symbol(for: entry.type))
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(.tint)
+                    .frame(width: 40, height: 40)
+                    .background(Color.accentSoft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                Text(headline)
+                    .font(.headline)
                 Spacer()
                 Text(dateLabel)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
-            if let summary = measurementSummary {
-                Text(summary)
-                    .font(.subheadline.monospacedDigit())
+            if !measurementTiles.isEmpty {
+                HStack(spacing: 8) {
+                    ForEach(measurementTiles, id: \.label) { tile in
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(tile.label)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            Text(tile.value)
+                                .font(.title3.monospacedDigit())
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(10)
+                        .background(Color.appBackground, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
+                }
             }
             if !entry.photos.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -71,13 +83,12 @@ struct EntryRowView: View {
         }
     }
 
-    private var measurementSummary: String? {
-        let parts = [
-            entry.weightGrams.map { Formatting.weight(grams: $0.int32Value) },
-            entry.heightMm.map { Formatting.length(millimetres: $0.int32Value) },
-            entry.headCircumferenceMm.map { String(localized: "Kopf \(Formatting.length(millimetres: $0.int32Value))") },
+    private var measurementTiles: [(label: String, value: String)] {
+        [
+            entry.weightGrams.map { (String(localized: "Gewicht"), Formatting.weight(grams: $0.int32Value)) },
+            entry.heightMm.map { (String(localized: "Größe"), Formatting.length(millimetres: $0.int32Value)) },
+            entry.headCircumferenceMm.map { (String(localized: "Kopf"), Formatting.length(millimetres: $0.int32Value)) },
         ].compactMap { $0 }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
     static func symbol(for type: EntryType) -> String {
