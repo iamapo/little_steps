@@ -8,8 +8,8 @@ settings:
   base:
     DEVELOPMENT_TEAM: T4DCMMU488
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "1.0.1"
-    CURRENT_PROJECT_VERSION: "3"
+    MARKETING_VERSION: "1.2.0"
+    CURRENT_PROJECT_VERSION: "4"
     # The Kotlin framework is only built for arm64 (device + Apple-silicon simulator).
     "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
 targets:
