@@ -5,6 +5,12 @@ extension Color {
     static let appBackground = Color("AppBackground")
     static let cardBackground = Color("CardBackground")
     static let accentSoft = Color("AccentSoft")
+    /// Marks what the other person in a shared diary added; teal next to the clay accent.
+    static let partnerAccent = Color(UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0.47, green: 0.76, blue: 0.80, alpha: 1)
+            : UIColor(red: 0.18, green: 0.43, blue: 0.47, alpha: 1)
+    })
 }
 
 extension View {

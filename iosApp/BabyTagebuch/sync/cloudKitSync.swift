@@ -145,6 +145,16 @@ final class CloudKitSync: NSObject, CloudSyncGateway, @unchecked Sendable {
         lock.withLock { knownRecordMap[record.recordID] = record }
     }
 
+    private func rememberCreators(_ records: [CKRecord]) {
+        var creatorMap: [String: String] = [:]
+        for record in records {
+            if let creator = record.creatorUserRecordID?.recordName {
+                creatorMap[record.recordID.recordName] = creator
+            }
+        }
+        stateStore.setCreators(creatorMap)
+    }
+
     private func forget(_ recordID: CKRecord.ID) {
         lock.withLock { _ = knownRecordMap.removeValue(forKey: recordID) }
     }
@@ -310,6 +320,7 @@ extension CloudKitSync: CKSyncEngineDelegate {
             let records = changes.modifications.map(\.record).sorted {
                 order[$0.recordType, default: 3] < order[$1.recordType, default: 3]
             }
+            rememberCreators(records)
             for record in records {
                 await apply(record)
             }
@@ -330,6 +341,7 @@ extension CloudKitSync: CKSyncEngineDelegate {
             }
 
         case let .sentRecordZoneChanges(sent):
+            rememberCreators(sent.savedRecords)
             for record in sent.savedRecords {
                 remember(record)
                 guard let (kind, id) = Self.parse(record.recordID) else { continue }
@@ -507,6 +519,76 @@ extension CloudKitSync {
             return saved
         }
         return share
+    }
+
+    /// Opens the owner's share to anyone with the link (read & write) and returns that link for the QR code.
+    func publicShareURL(for child: Child) async throws -> URL {
+        guard stateStore.sharedZone(childId: child.id) == nil else {
+            // Only the owner may change the share's permissions.
+            throw CKError(.permissionFailure)
+        }
+        var share = try await share(for: child)
+        if share.publicPermission != .readWrite {
+            share.publicPermission = .readWrite
+            let result = try await container.privateCloudDatabase.modifyRecords(saving: [share], deleting: [])
+            if let saved = try result.saveResults[share.recordID]?.get() as? CKShare {
+                share = saved
+            }
+        }
+        guard let url = share.url else { throw CKError(.unknownItem) }
+        return url
+    }
+
+    /// Who wrote what in a shared diary; nil while nobody else has joined, so solo users see no bylines.
+    func authors(for child: Child) async -> DiaryAuthors? {
+        guard Self.isEnabled else { return nil }
+        let isParticipant = stateStore.sharedZone(childId: child.id) != nil
+        let database = isParticipant ? container.sharedCloudDatabase : container.privateCloudDatabase
+        let zoneID = zoneID(childId: child.id)
+        let shareID = CKRecord.ID(recordName: CKRecordNameZoneWideShare, zoneID: zoneID)
+        // Fetch only: `share(for:)` would create a share for diaries that were never shared.
+        guard let share = try? await database.record(for: shareID) as? CKShare else { return nil }
+        let participants = share.participants.filter { $0.acceptanceStatus == .accepted }
+        guard participants.count > 1 else { return nil }
+        await backfillCreators(zoneID: zoneID, database: database)
+
+        var meSet: Set<String> = [CKCurrentUserDefaultName]
+        if let ownID = try? await container.userRecordID() {
+            meSet.insert(ownID.recordName)
+        }
+        if let currentID = share.currentUserParticipant?.userIdentity.userRecordID {
+            meSet.insert(currentID.recordName)
+        }
+        var nameMap: [String: String] = [:]
+        for participant in participants {
+            guard let recordName = participant.userIdentity.userRecordID?.recordName else { continue }
+            nameMap[recordName] = participant.userIdentity.nameComponents
+                .map { PersonNameComponentsFormatter.localizedString(from: $0, style: .short) }
+                .flatMap { $0.isEmpty ? nil : $0 }
+        }
+        let myName = share.currentUserParticipant?.userIdentity.nameComponents
+            .map { PersonNameComponentsFormatter.localizedString(from: $0, style: .short) }
+        return DiaryAuthors(meSet: meSet, nameMap: nameMap, myName: myName) { [stateStore] recordName in
+            stateStore.creator(recordName: recordName)
+        }
+    }
+
+    /// One-time fetch of system fields only, for records synced before creators were tracked.
+    private func backfillCreators(zoneID: CKRecordZone.ID, database: CKDatabase) async {
+        guard !stateStore.isCreatorBackfilled(zoneID.zoneName) else { return }
+        var token: CKServerChangeToken?
+        do {
+            var isMoreComing = true
+            while isMoreComing {
+                let changes = try await database.recordZoneChanges(inZoneWith: zoneID, since: token, desiredKeys: [])
+                rememberCreators(changes.modificationResultsByID.values.compactMap { try? $0.get().record })
+                token = changes.changeToken
+                isMoreComing = changes.moreComing
+            }
+            stateStore.markCreatorBackfilled(zoneID.zoneName)
+        } catch {
+            logger.error("Backfilling creators failed: \(error.localizedDescription)")
+        }
     }
 
     func acceptShare(_ metadata: CKShare.Metadata) async {

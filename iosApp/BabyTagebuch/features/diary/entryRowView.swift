@@ -5,6 +5,8 @@ struct EntryRowView: View {
     let entry: Entry
     /// Enables pregnancy labels ("SSW 12+3", "Bauchfoto") for entries before birth.
     var child: Child?
+    /// Set only for shared diaries; shows who added the entry and, if mixed, each photo.
+    var authors: DiaryAuthors?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -14,8 +16,20 @@ struct EntryRowView: View {
                     .foregroundStyle(.tint)
                     .frame(width: 40, height: 40)
                     .background(Color.accentSoft, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                Text(headline)
-                    .font(.headline)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(headline)
+                        .font(.headline)
+                    if let author = authors?.author(entryId: entry.id) {
+                        HStack(spacing: 6) {
+                            Circle()
+                                .fill(Self.color(for: author))
+                                .frame(width: 8, height: 8)
+                            Text("von \(author.name)")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
                 Spacer()
                 Text(dateLabel)
                     .font(.caption)
@@ -44,6 +58,18 @@ struct EntryRowView: View {
                             PhotoThumbnail(fileName: photo.fileName, maxPixelSize: 400)
                                 .frame(width: entry.photos.count == 1 ? 220 : 120, height: entry.photos.count == 1 ? 220 : 120)
                                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                .overlay(alignment: .bottomTrailing) {
+                                    if let author = photoAuthorMap[photo.id] {
+                                        Text(author.initial)
+                                            .font(.caption2.weight(.bold))
+                                            .foregroundStyle(.white)
+                                            .frame(width: 22, height: 22)
+                                            .background(Self.color(for: author), in: Circle())
+                                            .overlay(Circle().stroke(.white, lineWidth: 2))
+                                            .padding(6)
+                                            .accessibilityLabel("Foto von \(author.name)")
+                                    }
+                                }
                         }
                     }
                 }
@@ -58,6 +84,17 @@ struct EntryRowView: View {
         .padding(.vertical, 4)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    /// Per-photo authors, only when the photos come from more than one person.
+    private var photoAuthorMap: [String: DiaryAuthors.Author] {
+        guard let authors else { return [:] }
+        let photoAuthorMap = Dictionary(uniqueKeysWithValues: entry.photos.map { ($0.id, authors.author(photoId: $0.id)) })
+        return Set(photoAuthorMap.values.map(\.isMe)).count > 1 ? photoAuthorMap : [:]
+    }
+
+    private static func color(for author: DiaryAuthors.Author) -> Color {
+        author.isMe ? .accentColor : .partnerAccent
     }
 
     private var occurredAt: Date {

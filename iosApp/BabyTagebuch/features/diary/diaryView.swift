@@ -20,6 +20,7 @@ struct DiaryView: View {
     @State private var isCameraPresented = false
     @State private var isBirthPresented = false
     @State private var didMarkBirth = false
+    @State private var authors: DiaryAuthors?
 
     var body: some View {
         let state = holder.state
@@ -41,7 +42,7 @@ struct DiaryView: View {
                             Button {
                                 editorRequest = EditorRequest(type: entry.type, entryId: entry.id)
                             } label: {
-                                EntryRowView(entry: entry, child: state.child)
+                                EntryRowView(entry: entry, child: state.child, authors: authors)
                             }
                             .buttonStyle(.plain)
                             .swipeActions {
@@ -84,6 +85,12 @@ struct DiaryView: View {
                 }
             }
             .navigationTitle(state.child?.displayName ?? "")
+            .task(id: state.child?.id) {
+                authors = nil
+                if let child = state.child {
+                    authors = await environment.cloudSync.authors(for: child)
+                }
+            }
             .toolbar {
                 if children.count > 1 {
                     ToolbarItem(placement: .topBarLeading) {

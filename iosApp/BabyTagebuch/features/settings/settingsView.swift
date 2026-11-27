@@ -6,6 +6,7 @@ struct SettingsView: View {
     let environment: AppEnvironment
     let holder: ViewModelHolder<SettingsViewModel, SettingsUiState>
     @State private var share: CKShare?
+    @State private var qrShareURL: URL?
     @State private var shareError: String?
     @State private var isPreparingShare = false
     @State private var accountStatus: CKAccountStatus?
@@ -44,6 +45,14 @@ struct SettingsView: View {
                             }
                         }
                         .disabled(accountStatus != .available || isPreparingShare)
+                        if !environment.cloudSync.isSharedChild(child.id) {
+                            Button {
+                                Task { await openQrSharing(child) }
+                            } label: {
+                                Label("Per QR-Code teilen", systemImage: "qrcode")
+                            }
+                            .disabled(accountStatus != .available || isPreparingShare)
+                        }
                         LabeledContent("iCloud", value: Self.text(for: accountStatus))
                     } header: {
                         Text("Gemeinsam führen")
@@ -135,6 +144,9 @@ struct SettingsView: View {
                 CloudSharingView(share: share, container: environment.cloudSync.container)
                     .ignoresSafeArea()
             }
+            .sheet(item: $qrShareURL) { url in
+                ShareQrView(url: url)
+            }
             .alert("Teilen nicht möglich", isPresented: Binding(get: { shareError != nil }, set: { if !$0 { shareError = nil } })) {
                 Button("OK", role: .cancel) {}
             } message: {
@@ -151,6 +163,16 @@ struct SettingsView: View {
         defer { isPreparingShare = false }
         do {
             share = try await environment.cloudSync.share(for: child)
+        } catch {
+            shareError = error.localizedDescription
+        }
+    }
+
+    private func openQrSharing(_ child: Child) async {
+        isPreparingShare = true
+        defer { isPreparingShare = false }
+        do {
+            qrShareURL = try await environment.cloudSync.publicShareURL(for: child)
         } catch {
             shareError = error.localizedDescription
         }

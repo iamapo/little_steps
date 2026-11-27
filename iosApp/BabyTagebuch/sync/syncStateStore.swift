@@ -11,6 +11,10 @@ final class SyncStateStore: @unchecked Sendable {
     private struct Bookkeeping: Codable {
         var savedZoneSet: Set<String> = []
         var sharedZoneMap: [String: SharedZone] = [:]
+        /// Record name → creator's user record name. Optional so older bookkeeping files still decode.
+        var creatorMap: [String: String]?
+        /// Zones whose creators were fetched once for records synced before creators were tracked.
+        var backfilledZoneSet: Set<String>?
     }
 
     private let directory: URL
@@ -83,6 +87,27 @@ final class SyncStateStore: @unchecked Sendable {
 
     func removeSharedZone(childId: String) {
         mutate { $0.sharedZoneMap.removeValue(forKey: childId) }
+    }
+
+    // MARK: Creators
+
+    func creator(recordName: String) -> String? {
+        lock.withLock { bookkeeping.creatorMap?[recordName] }
+    }
+
+    func setCreators(_ creatorMap: [String: String]) {
+        guard !creatorMap.isEmpty else {
+            return
+        }
+        mutate { $0.creatorMap = ($0.creatorMap ?? [:]).merging(creatorMap) { _, new in new } }
+    }
+
+    func isCreatorBackfilled(_ zoneName: String) -> Bool {
+        lock.withLock { bookkeeping.backfilledZoneSet?.contains(zoneName) == true }
+    }
+
+    func markCreatorBackfilled(_ zoneName: String) {
+        mutate { $0.backfilledZoneSet = ($0.backfilledZoneSet ?? []).union([zoneName]) }
     }
 
     private func mutate(_ change: (inout Bookkeeping) -> Void) {
