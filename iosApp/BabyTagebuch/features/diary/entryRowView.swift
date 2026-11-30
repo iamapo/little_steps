@@ -19,21 +19,19 @@ struct EntryRowView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(headline)
                         .font(.headline)
-                    if let author = authors?.author(entryId: entry.id) {
-                        HStack(spacing: 6) {
+                        .lineLimit(2)
+                    HStack(spacing: 6) {
+                        if let author {
                             Circle()
                                 .fill(Self.color(for: author))
                                 .frame(width: 8, height: 8)
-                            Text("von \(author.name)")
-                                .font(.footnote)
-                                .foregroundStyle(.secondary)
                         }
+                        Text(subtitle)
                     }
-                }
-                Spacer()
-                Text(dateLabel)
-                    .font(.caption)
+                    .font(.footnote)
                     .foregroundStyle(.secondary)
+                }
+                Spacer(minLength: 0)
             }
             if !measurementTiles.isEmpty {
                 HStack(spacing: 8) {
@@ -101,10 +99,19 @@ struct EntryRowView: View {
         Date(epochMillis: entry.occurredAt)
     }
 
-    private var dateLabel: String {
-        let date = occurredAt.formatted(date: .abbreviated, time: .omitted)
-        guard let week = child?.pregnancyWeek(at: occurredAt) else { return date }
-        return "\(week) · \(date)"
+    private var author: DiaryAuthors.Author? {
+        authors?.author(entryId: entry.id)
+    }
+
+    /// "von Anna · SSW 34+0 · 30. Nov. 2026" – parts without data are left out.
+    private var subtitle: String {
+        [
+            author.map { String(localized: "von \($0.name)") },
+            child?.pregnancyWeek(at: occurredAt),
+            occurredAt.formatted(date: .abbreviated, time: .omitted),
+        ]
+        .compactMap { $0 }
+        .joined(separator: " · ")
     }
 
     private var headline: String {

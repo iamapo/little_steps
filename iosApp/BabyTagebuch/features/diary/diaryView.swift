@@ -21,6 +21,7 @@ struct DiaryView: View {
     @State private var isBirthPresented = false
     @State private var didMarkBirth = false
     @State private var authors: DiaryAuthors?
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         let state = holder.state
@@ -85,8 +86,11 @@ struct DiaryView: View {
                 }
             }
             .navigationTitle(state.child?.displayName ?? "")
-            .task(id: state.child?.id) {
-                authors = nil
+            // Reload on return to foreground: the partner may have accepted the share since launch.
+            .task(id: [state.child?.id, "\(scenePhase)"]) {
+                if authors != nil, scenePhase != .active {
+                    return
+                }
                 if let child = state.child {
                     authors = await environment.cloudSync.authors(for: child)
                 }
