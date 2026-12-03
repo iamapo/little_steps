@@ -199,10 +199,14 @@ final class CloudKitSync: NSObject, CloudSyncGateway, @unchecked Sendable {
                 record["latitude"] = photo.latitude?.doubleValue
                 record["longitude"] = photo.longitude?.doubleValue
                 // Tombstones drop the asset right away to free the owner's iCloud storage.
-                if photo.deletedAt == nil, photoStore.exists(photo.fileName) {
+                if photo.deletedAt != nil {
+                    record["asset"] = nil
+                } else if photoStore.exists(photo.fileName) {
                     record["asset"] = CKAsset(fileURL: photoStore.url(for: photo.fileName))
                 } else {
-                    record["asset"] = nil
+                    // Never overwrite a server asset with nothing; the row stays dirty and is retried on the next start.
+                    logger.error("Photo \(id) has no file, upload skipped")
+                    return nil
                 }
             default:
                 return nil
@@ -599,6 +603,11 @@ extension CloudKitSync {
         } catch {
             logger.error("Accepting share failed: \(error.localizedDescription)")
         }
+    }
+
+    /// Local rows not yet confirmed by iCloud; they are lost if the app is deleted now.
+    func pendingChangeCount() async -> Int {
+        (try? await syncRepository.pendingChanges().count) ?? 0
     }
 
     func accountStatus() async -> CKAccountStatus {

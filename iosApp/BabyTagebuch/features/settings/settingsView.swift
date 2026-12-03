@@ -10,6 +10,7 @@ struct SettingsView: View {
     @State private var shareError: String?
     @State private var isPreparingShare = false
     @State private var accountStatus: CKAccountStatus?
+    @State private var pendingChangeCount = 0
 
     var body: some View {
         let state = holder.state
@@ -54,6 +55,9 @@ struct SettingsView: View {
                             .disabled(accountStatus != .available || isPreparingShare)
                         }
                         LabeledContent("iCloud", value: Self.text(for: accountStatus))
+                        if pendingChangeCount > 0 {
+                            LabeledContent("Noch nicht in iCloud", value: "\(pendingChangeCount)")
+                        }
                     } header: {
                         Text("Gemeinsam führen")
                     } footer: {
@@ -154,6 +158,7 @@ struct SettingsView: View {
             }
             .task {
                 accountStatus = await environment.cloudSync.accountStatus()
+                pendingChangeCount = await environment.cloudSync.pendingChangeCount()
             }
         }
     }
