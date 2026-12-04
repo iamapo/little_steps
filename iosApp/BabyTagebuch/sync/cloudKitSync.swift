@@ -243,7 +243,7 @@ final class CloudKitSync: NSObject, CloudSyncGateway, @unchecked Sendable {
                 _ = try await syncRepository.applyRemoteChild(child: child)
             case .entry:
                 let typeName = record["type"] as? String ?? ""
-                let type = [EntryType.photo, .measurement, .milestone].first { $0.name == typeName } ?? .milestone
+                let type = [EntryType.photo, .measurement, .milestone, .note].first { $0.name == typeName } ?? .milestone
                 let entry = Entry(
                     id: id,
                     childId: childId,

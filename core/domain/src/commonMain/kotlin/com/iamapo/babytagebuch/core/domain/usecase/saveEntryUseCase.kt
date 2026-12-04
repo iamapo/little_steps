@@ -11,6 +11,7 @@ enum class EntryValidation {
     MISSING_PHOTO,
     MISSING_TITLE,
     MISSING_MEASUREMENT,
+    MISSING_NOTE,
     INVALID_MEASUREMENT,
 }
 
@@ -30,6 +31,7 @@ class SaveEntryUseCase(
             entry.type == EntryType.PHOTO && entry.photos.isEmpty() -> EntryValidation.MISSING_PHOTO
             entry.type == EntryType.MILESTONE && entry.title.isBlank() -> EntryValidation.MISSING_TITLE
             entry.type == EntryType.MEASUREMENT && measurements.isEmpty() -> EntryValidation.MISSING_MEASUREMENT
+            entry.type == EntryType.NOTE && entry.note.isBlank() && entry.drawing == null -> EntryValidation.MISSING_NOTE
             else -> EntryValidation.VALID
         }
     }

@@ -12,6 +12,7 @@ struct EntryEditorView: View {
     @State private var pickerItems: [PhotosPickerItem] = []
     @State private var isCameraPresented = false
     @State private var isHandwritingPresented = false
+    @FocusState private var isNoteFocused: Bool
     @State private var didApplyRequest = false
     /// Earliest capture time of the photos picked from the library, offered as entry date.
     @State private var suggestedDate: Date?
@@ -40,7 +41,7 @@ struct EntryEditorView: View {
         let viewModel = holder.viewModel
         NavigationStack {
             Form {
-                if entry.type != .measurement {
+                if entry.type != .measurement && entry.type != .note {
                     photoSection(entry: entry)
                 }
 
@@ -89,8 +90,13 @@ struct EntryEditorView: View {
                 handwritingSection(entry: entry)
 
                 Section {
-                    TextField("Notiz", text: Binding(get: { entry.note }, set: { viewModel.setNote(note: $0) }), axis: .vertical)
-                        .lineLimit(3...10)
+                    TextField(
+                        entry.type == .note ? "Was möchtest du festhalten?" : "Notiz",
+                        text: Binding(get: { entry.note }, set: { viewModel.setNote(note: $0) }),
+                        axis: .vertical
+                    )
+                    .lineLimit(entry.type == .note ? 6...20 : 3...10)
+                    .focused($isNoteFocused)
                 } footer: {
                     if let message = Self.message(for: state.validation) {
                         Text(message)
@@ -145,6 +151,14 @@ struct EntryEditorView: View {
                 }
                 if let title = request.initialTitle {
                     viewModel.setTitle(title: title)
+                }
+                // A new note starts where it is written: the canvas on the iPad, the text field on the iPhone.
+                if request.type == .note && request.entryId == nil {
+                    if UIDevice.current.userInterfaceIdiom == .pad {
+                        isHandwritingPresented = true
+                    } else {
+                        isNoteFocused = true
+                    }
                 }
             }
         }
@@ -288,6 +302,7 @@ struct EntryEditorView: View {
         switch entry.type {
         case .measurement: return isNew ? String(localized: "Neue Messung") : String(localized: "Messung")
         case .milestone: return isNew ? String(localized: "Neue Entdeckung") : String(localized: "Entdeckung")
+        case .note: return isNew ? String(localized: "Neue Notiz") : String(localized: "Notiz")
         default: return isNew ? String(localized: "Neues Foto") : String(localized: "Foto")
         }
     }
@@ -297,6 +312,7 @@ struct EntryEditorView: View {
         case .missingPhoto: return String(localized: "Bitte füge mindestens ein Foto hinzu.")
         case .missingTitle: return String(localized: "Bitte beschreibe kurz, was passiert ist.")
         case .missingMeasurement: return String(localized: "Bitte gib mindestens einen Messwert ein.")
+        case .missingNote: return String(localized: "Bitte schreib etwas auf.")
         case .invalidMeasurement: return String(localized: "Messwerte müssen größer als 0 sein.")
         default: return nil
         }

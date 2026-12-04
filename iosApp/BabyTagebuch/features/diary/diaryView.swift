@@ -222,6 +222,7 @@ struct AddEntryMenu: View {
             Button("Foto", systemImage: "photo") { onSelect(.photo) }
             Button("Messung", systemImage: "ruler") { onSelect(.measurement) }
             Button("Entdeckung", systemImage: "sparkles") { onSelect(.milestone) }
+            Button("Notiz", systemImage: "pencil.and.scribble") { onSelect(.note) }
             Menu("Schwangerschaft", systemImage: "figure.and.child.holdinghands") {
                 templateButtons(EntryTemplate.pregnancyEvents)
                 Menu("Dokumente", systemImage: "doc.text") {

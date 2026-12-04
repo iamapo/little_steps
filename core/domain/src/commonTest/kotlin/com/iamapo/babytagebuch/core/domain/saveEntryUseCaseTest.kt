@@ -40,7 +40,14 @@ class SaveEntryUseCaseTest {
             EntryValidation.INVALID_MEASUREMENT,
             useCase(entry(EntryType.MEASUREMENT).copy(weightGrams = -1)),
         )
+        assertEquals(EntryValidation.MISSING_NOTE, useCase(entry(EntryType.NOTE).copy(note = "  ")))
         assertTrue(saved.isEmpty())
+    }
+
+    @Test
+    fun noteNeedsTextOrDrawing() = runTest {
+        assertEquals(EntryValidation.VALID, useCase(entry(EntryType.NOTE).copy(note = "Hallo")))
+        assertEquals(EntryValidation.VALID, useCase(entry(EntryType.NOTE).copy(drawing = "abc")))
     }
 
     @Test

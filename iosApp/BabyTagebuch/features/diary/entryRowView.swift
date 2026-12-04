@@ -131,6 +131,7 @@ struct EntryRowView: View {
         switch entry.type {
         case .measurement: return String(localized: "Messung")
         case .milestone: return String(localized: "Entdeckung")
+        case .note: return String(localized: "Notiz")
         default:
             guard entry.isMonthlyPhoto else { return String(localized: "Foto") }
             return child?.isPrenatal(at: occurredAt) == true ? String(localized: "Bauchfoto") : String(localized: "Monatsfoto")
@@ -149,6 +150,7 @@ struct EntryRowView: View {
         switch type {
         case .measurement: return "ruler"
         case .milestone: return "sparkles"
+        case .note: return "pencil.and.scribble"
         default: return "photo"
         }
     }

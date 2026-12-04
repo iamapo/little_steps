@@ -170,7 +170,7 @@ enum BackupArchive {
                 Entry(
                     id: dto.id,
                     childId: dto.childId,
-                    type: [EntryType.photo, .measurement, .milestone].first { $0.name == dto.type } ?? .milestone,
+                    type: [EntryType.photo, .measurement, .milestone, .note].first { $0.name == dto.type } ?? .milestone,
                     occurredAt: dto.occurredAt,
                     title: dto.title,
                     note: dto.note,

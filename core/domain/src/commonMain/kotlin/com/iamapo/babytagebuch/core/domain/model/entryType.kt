@@ -4,4 +4,5 @@ enum class EntryType {
     PHOTO,
     MEASUREMENT,
     MILESTONE,
+    NOTE,
 }
