@@ -77,6 +77,9 @@ class EntryEditorViewModel(
 
     fun setHeadCircumferenceMm(millimetres: Int?) = edit { copy(headCircumferenceMm = millimetres) }
 
+    /** Base64 drawing data; null removes the handwritten note. */
+    fun setDrawing(drawing: String?) = edit { copy(drawing = drawing) }
+
     fun addPhoto(
         fileName: String,
         latitude: Double?,

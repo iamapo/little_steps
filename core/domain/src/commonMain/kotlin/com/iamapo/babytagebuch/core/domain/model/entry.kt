@@ -18,4 +18,6 @@ data class Entry(
     val updatedAt: Long,
     val deletedAt: Long? = null,
     val photos: List<Photo> = emptyList(),
+    /** Handwritten note as Base64 of the platform drawing data (PencilKit on iOS), null if none. */
+    val drawing: String? = null,
 )

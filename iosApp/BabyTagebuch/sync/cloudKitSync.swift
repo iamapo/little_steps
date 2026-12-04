@@ -186,6 +186,7 @@ final class CloudKitSync: NSObject, CloudSyncGateway, @unchecked Sendable {
                 record["weightGrams"] = entry.weightGrams?.int64Value
                 record["heightMm"] = entry.heightMm?.int64Value
                 record["headCircumferenceMm"] = entry.headCircumferenceMm?.int64Value
+                record["drawing"] = entry.drawing
                 record["updatedAt"] = entry.updatedAt
                 record["deletedAt"] = entry.deletedAt?.int64Value
             case .photo:
@@ -256,7 +257,8 @@ final class CloudKitSync: NSObject, CloudSyncGateway, @unchecked Sendable {
                     headCircumferenceMm: KotlinInt.from((record["headCircumferenceMm"] as? Int64).map(Int.init)),
                     updatedAt: updatedAt,
                     deletedAt: deletedAt,
-                    photos: []
+                    photos: [],
+                    drawing: record["drawing"] as? String
                 )
                 _ = try await syncRepository.applyRemoteEntry(entry: entry)
             case .photo:

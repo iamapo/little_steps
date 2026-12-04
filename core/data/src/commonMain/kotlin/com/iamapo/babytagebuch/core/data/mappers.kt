@@ -41,6 +41,7 @@ internal fun EntryEntity.toDomain(photos: List<Photo> = emptyList()) = Entry(
     updatedAt = updatedAt,
     deletedAt = deletedAt,
     photos = photos,
+    drawing = drawing,
 )
 
 internal fun Entry.toEntity(isDirty: Boolean) = EntryEntity(
@@ -57,6 +58,7 @@ internal fun Entry.toEntity(isDirty: Boolean) = EntryEntity(
     updatedAt = updatedAt,
     deletedAt = deletedAt,
     isDirty = isDirty.toLong(),
+    drawing = drawing,
 )
 
 internal fun PhotoEntity.toDomain() = Photo(

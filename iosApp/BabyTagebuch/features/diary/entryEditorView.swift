@@ -11,6 +11,7 @@ struct EntryEditorView: View {
     @State private var holder: ViewModelHolder<EntryEditorViewModel, EntryEditorUiState>
     @State private var pickerItems: [PhotosPickerItem] = []
     @State private var isCameraPresented = false
+    @State private var isHandwritingPresented = false
     @State private var didApplyRequest = false
     /// Earliest capture time of the photos picked from the library, offered as entry date.
     @State private var suggestedDate: Date?
@@ -85,6 +86,8 @@ struct EntryEditorView: View {
                     }
                 }
 
+                handwritingSection(entry: entry)
+
                 Section {
                     TextField("Notiz", text: Binding(get: { entry.note }, set: { viewModel.setNote(note: $0) }), axis: .vertical)
                         .lineLimit(3...10)
@@ -119,6 +122,9 @@ struct EntryEditorView: View {
             }
             .onChange(of: pickerItems) { _, items in
                 Task { await importPickerItems(items) }
+            }
+            .fullScreenCover(isPresented: $isHandwritingPresented) {
+                HandwritingCanvasView(initialBase64: entry.drawing) { viewModel.setDrawing(drawing: $0) }
             }
             .fullScreenCover(isPresented: $isCameraPresented) {
                 OverlayCameraView(overlayFileName: entry.isMonthlyPhoto ? overlayFileName : nil) { fileName in
@@ -211,6 +217,36 @@ struct EntryEditorView: View {
             }
         } header: {
             Text("Fotos")
+        }
+    }
+
+    /// Created and edited on the iPad only; the iPhone just shows an existing note.
+    @ViewBuilder
+    private func handwritingSection(entry: Entry) -> some View {
+        let canEdit = UIDevice.current.userInterfaceIdiom == .pad
+        if canEdit || entry.drawing != nil {
+            Section("Handschrift") {
+                if let drawing = entry.drawing {
+                    HandwrittenNoteImage(base64: drawing)
+                        .frame(maxWidth: .infinity, maxHeight: 220)
+                        .padding(.vertical, 4)
+                }
+                if canEdit {
+                    Button {
+                        isHandwritingPresented = true
+                    } label: {
+                        Label(
+                            entry.drawing == nil ? "Handschriftliche Notiz" : "Handschrift bearbeiten",
+                            systemImage: "pencil.tip"
+                        )
+                    }
+                    if entry.drawing != nil {
+                        Button("Handschrift entfernen", systemImage: "trash", role: .destructive) {
+                            holder.viewModel.setDrawing(drawing: nil)
+                        }
+                    }
+                }
+            }
         }
     }
 

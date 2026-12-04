@@ -11,7 +11,8 @@ CREATE TABLE EntryEntity (
     headCircumferenceMm INTEGER,
     updatedAt INTEGER NOT NULL,
     deletedAt INTEGER,
-    isDirty INTEGER NOT NULL DEFAULT 1
+    isDirty INTEGER NOT NULL DEFAULT 1,
+    drawing TEXT
 );
 
 CREATE INDEX EntryEntity_child ON EntryEntity(childId, occurredAt);

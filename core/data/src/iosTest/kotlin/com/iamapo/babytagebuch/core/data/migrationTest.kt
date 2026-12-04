@@ -47,4 +47,25 @@ class MigrationTest {
         assertNull(photo.latitude)
         assertNull(photo.longitude)
     }
+
+    @Test
+    fun v3EntryKeepsDataAndGetsNoDrawing() {
+        val driver = inMemoryDriver(DiaryDatabase.Schema)
+        // Recreate the v3 table and run the 3 -> 4 migration on it.
+        driver.execute(null, "DROP TABLE EntryEntity", 0)
+        driver.execute(
+            null,
+            "CREATE TABLE EntryEntity (id TEXT NOT NULL PRIMARY KEY, childId TEXT NOT NULL, type TEXT NOT NULL, " +
+                "occurredAt INTEGER NOT NULL, title TEXT NOT NULL, note TEXT NOT NULL, isMonthlyPhoto INTEGER NOT NULL, " +
+                "weightGrams INTEGER, heightMm INTEGER, headCircumferenceMm INTEGER, updatedAt INTEGER NOT NULL, " +
+                "deletedAt INTEGER, isDirty INTEGER NOT NULL DEFAULT 1)",
+            0,
+        )
+        driver.execute(null, "INSERT INTO EntryEntity VALUES ('e', 'c', 'MILESTONE', 1, 'Lächeln', '', 0, NULL, NULL, NULL, 5, NULL, 0)", 0)
+        DiaryDatabase.Schema.migrate(driver, 3, 4)
+
+        val entry = DiaryDatabase(driver).entryEntityQueries.selectById("e").executeAsOne()
+        assertEquals("Lächeln", entry.title)
+        assertNull(entry.drawing)
+    }
 }

@@ -36,6 +36,8 @@ enum BackupArchive {
         var headCircumferenceMm: Int?
         var updatedAt: Int64
         var deletedAt: Int64?
+        // Optional, so backups from before the handwritten note still decode.
+        var drawing: String?
     }
 
     struct PhotoDto: Codable {
@@ -90,7 +92,7 @@ enum BackupArchive {
                     weightGrams: $0.weightGrams.map { Int($0.int32Value) },
                     heightMm: $0.heightMm.map { Int($0.int32Value) },
                     headCircumferenceMm: $0.headCircumferenceMm.map { Int($0.int32Value) },
-                    updatedAt: $0.updatedAt, deletedAt: $0.deletedAt?.int64Value
+                    updatedAt: $0.updatedAt, deletedAt: $0.deletedAt?.int64Value, drawing: $0.drawing
                 )
             },
             photos: snapshot.photos.map {
@@ -178,7 +180,8 @@ enum BackupArchive {
                     headCircumferenceMm: KotlinInt.from(dto.headCircumferenceMm),
                     updatedAt: dto.updatedAt,
                     deletedAt: KotlinLong.from(dto.deletedAt),
-                    photos: []
+                    photos: [],
+                    drawing: dto.drawing
                 )
             },
             photos: document.photos.map {

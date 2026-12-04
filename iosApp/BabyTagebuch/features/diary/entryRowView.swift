@@ -78,6 +78,10 @@ struct EntryRowView: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(3)
             }
+            if let drawing = entry.drawing {
+                HandwrittenNoteImage(base64: drawing)
+                    .frame(maxWidth: .infinity, maxHeight: 160, alignment: .leading)
+            }
         }
         .padding(.vertical, 4)
         .contentShape(Rectangle())
