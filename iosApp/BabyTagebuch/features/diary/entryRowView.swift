@@ -82,6 +82,11 @@ struct EntryRowView: View {
         .padding(.vertical, 4)
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+        .task(id: entry.id) {
+            if let coordinate = entry.coordinate {
+                await PlaceNames.shared.resolve([coordinate])
+            }
+        }
     }
 
     /// Per-photo authors, only when the photos come from more than one person.
@@ -103,12 +108,13 @@ struct EntryRowView: View {
         authors?.author(entryId: entry.id)
     }
 
-    /// "von Anna · SSW 34+0 · 30. Nov. 2026" – parts without data are left out.
+    /// "von Anna · SSW 34+0 · 30. Nov. 2026 · Oldenburg" – parts without data are left out.
     private var subtitle: String {
         [
             author.map { String(localized: "von \($0.name)") },
             child?.pregnancyWeek(at: occurredAt),
             occurredAt.formatted(date: .abbreviated, time: .omitted),
+            entry.coordinate.flatMap { PlaceNames.shared.name(for: $0) },
         ]
         .compactMap { $0 }
         .joined(separator: " · ")

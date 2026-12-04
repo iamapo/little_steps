@@ -19,13 +19,15 @@ enum DebugSeed {
         }
         UserDefaults.standard.set(true, forKey: "didSeed")
         let colors: [UIColor] = [.systemPink, .systemOrange, .systemTeal, .systemIndigo]
+        // Bremen, Bremen, Oldenburg, Norddeich: fills the places tab.
+        let coordinates = [(53.0793, 8.8017), (53.0795, 8.8019), (53.1435, 8.2146), (53.6250, 7.1590)]
         for month in 0..<4 {
             let date = Calendar.current.date(byAdding: .day, value: 3, to: Calendar.current.date(byAdding: .month, value: month, to: child.birthDay ?? Date()) ?? Date()) ?? Date()
             let photo = container.entryEditorViewModel(childId: child.id, entryId: nil, type: .photo)
             photo.setOccurredAt(millis: date.epochMillis)
             photo.setMonthlyPhoto(isMonthlyPhoto: true)
             if let fileName = sampleImage(color: colors[month], label: "\(month + 1)") {
-                photo.addPhoto(fileName: fileName, latitude: nil, longitude: nil)
+                photo.addPhoto(fileName: fileName, latitude: KotlinDouble(double: coordinates[month].0), longitude: KotlinDouble(double: coordinates[month].1))
             }
             photo.save()
             let measurement = container.entryEditorViewModel(childId: child.id, entryId: nil, type: .measurement)

@@ -1,3 +1,4 @@
+import MapKit
 import PhotosUI
 import Shared
 import SwiftUI
@@ -167,6 +168,36 @@ struct EntryEditorView: View {
                         }
                     }
                     .padding(.vertical, 4)
+                }
+            }
+            if let coordinate = entry.coordinate {
+                NavigationLink {
+                    Map(initialPosition: .region(MKCoordinateRegion(center: coordinate, latitudinalMeters: 2000, longitudinalMeters: 2000))) {
+                        Marker(PlaceNames.shared.name(for: coordinate) ?? "", coordinate: coordinate)
+                    }
+                    .tint(.accentColor)
+                    .navigationTitle(PlaceNames.shared.name(for: coordinate) ?? String(localized: "Aufnahmeort"))
+                    .navigationBarTitleDisplayMode(.inline)
+                } label: {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Map(initialPosition: .region(MKCoordinateRegion(center: coordinate, latitudinalMeters: 3000, longitudinalMeters: 3000)), interactionModes: []) {
+                            Annotation("", coordinate: coordinate) {
+                                Circle()
+                                    .fill(Color.accentColor)
+                                    .stroke(.white, lineWidth: 3)
+                                    .frame(width: 16, height: 16)
+                            }
+                        }
+                        .mapStyle(.standard(pointsOfInterest: .excludingAll))
+                        .frame(height: 120)
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .allowsHitTesting(false)
+                        Label(PlaceNames.shared.name(for: coordinate) ?? String(localized: "Aufnahmeort"), systemImage: "mappin.and.ellipse")
+                    }
+                    .padding(.vertical, 4)
+                }
+                .task {
+                    await PlaceNames.shared.resolve([coordinate])
                 }
             }
             // The shared library gives item identifiers, needed to read the capture location.

@@ -89,7 +89,10 @@ struct MainTabView: View {
             Tab("Wachstum", systemImage: "chart.xyaxis.line", value: 2) {
                 GrowthView(environment: environment, child: child)
             }
-            Tab("Einstellungen", systemImage: "gearshape", value: 3) {
+            Tab("Orte", systemImage: "map", value: 3) {
+                PlacesView(environment: environment, holder: diary)
+            }
+            Tab("Einstellungen", systemImage: "gearshape", value: 4) {
                 SettingsView(environment: environment, holder: settings)
             }
         }
