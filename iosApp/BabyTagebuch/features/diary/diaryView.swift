@@ -22,6 +22,7 @@ struct DiaryView: View {
     @State private var didMarkBirth = false
     @State private var authors: DiaryAuthors?
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     var body: some View {
         let state = holder.state
@@ -29,47 +30,26 @@ struct DiaryView: View {
         // Before birth the overlay camera shows the last bump photo instead of the last monthly photo.
         let overlayFileName = (isPregnant ? state.lastBumpPhoto : state.lastMonthlyPhoto)?.fileName
         NavigationStack {
-            List {
-                if let child = state.child {
-                    DiaryHeaderView(child: child, profilePhoto: state.profilePhoto) {
-                        isBirthPresented = true
-                    }
-                    .listRowBackground(Color.clear)
-                    .listRowInsets(EdgeInsets())
-                }
-                ForEach(state.sections, id: \.lifeMonth) { section in
-                    Section {
-                        ForEach(section.entries) { entry in
-                            Button {
-                                editorRequest = EditorRequest(type: entry.type, entryId: entry.id)
-                            } label: {
-                                EntryRowView(entry: entry, child: state.child, authors: authors)
+            Group {
+                // iPad and other wide windows: month timeline with entry cards.
+                if sizeClass == .regular {
+                    DiaryTimelineView(
+                        sections: state.sections,
+                        child: state.child,
+                        authors: authors,
+                        onOpen: { editorRequest = EditorRequest(type: $0.type, entryId: $0.id) },
+                        onDelete: { holder.viewModel.delete(entryId: $0.id) }
+                    ) {
+                        if let child = state.child {
+                            DiaryHeaderView(child: child, profilePhoto: state.profilePhoto) {
+                                isBirthPresented = true
                             }
-                            .buttonStyle(.plain)
-                            .swipeActions {
-                                Button("Löschen", systemImage: "trash", role: .destructive) {
-                                    holder.viewModel.delete(entryId: entry.id)
-                                }
-                            }
-                            .contextMenu {
-                                Button("Bearbeiten", systemImage: "pencil") {
-                                    editorRequest = EditorRequest(type: entry.type, entryId: entry.id)
-                                }
-                                Button("Löschen", systemImage: "trash", role: .destructive) {
-                                    holder.viewModel.delete(entryId: entry.id)
-                                }
-                            }
-                            .listRowBackground(Color.cardBackground)
-                            .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
                         }
-                    } header: {
-                        Text(Formatting.section(lifeMonth: section.lifeMonth))
-                            .sectionTitleStyle()
                     }
+                } else {
+                    entryList(state: state)
                 }
             }
-            // Row spacing turns each entry into its own rounded card.
-            .listRowSpacing(12)
             .appBackground()
             .overlay {
                 if state.isEmpty {
@@ -149,6 +129,51 @@ struct DiaryView: View {
         }
     }
 
+    /// Phone layout: one list, newest month first.
+    private func entryList(state: DiaryUiState) -> some View {
+        List {
+            if let child = state.child {
+                DiaryHeaderView(child: child, profilePhoto: state.profilePhoto) {
+                    isBirthPresented = true
+                }
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets())
+            }
+            ForEach(state.sections, id: \.lifeMonth) { section in
+                Section {
+                    ForEach(section.entries) { entry in
+                        Button {
+                            editorRequest = EditorRequest(type: entry.type, entryId: entry.id)
+                        } label: {
+                            EntryRowView(entry: entry, child: state.child, authors: authors)
+                        }
+                        .buttonStyle(.plain)
+                        .swipeActions {
+                            Button("Löschen", systemImage: "trash", role: .destructive) {
+                                holder.viewModel.delete(entryId: entry.id)
+                            }
+                        }
+                        .contextMenu {
+                            Button("Bearbeiten", systemImage: "pencil") {
+                                editorRequest = EditorRequest(type: entry.type, entryId: entry.id)
+                            }
+                            Button("Löschen", systemImage: "trash", role: .destructive) {
+                                holder.viewModel.delete(entryId: entry.id)
+                            }
+                        }
+                        .listRowBackground(Color.cardBackground)
+                        .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
+                    }
+                } header: {
+                    Text(Formatting.section(lifeMonth: section.lifeMonth))
+                        .sectionTitleStyle()
+                }
+            }
+        }
+        // Row spacing turns each entry into its own rounded card.
+        .listRowSpacing(12)
+    }
+
     /// After "Baby ist da" the birth weight and length are recorded right away.
     private func openBirthMeasurement() {
         guard didMarkBirth else { return }
@@ -215,7 +240,7 @@ struct AddEntryMenu: View {
     }
 }
 
-private struct DiaryHeaderView: View {
+struct DiaryHeaderView: View {
     let child: Child
     let profilePhoto: Photo?
     let onBorn: () -> Void
