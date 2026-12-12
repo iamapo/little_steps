@@ -36,7 +36,16 @@
     "%d. Monat" : {
 
     },
+    "%d. Trimester" : {
+
+    },
     "%lld Datensätze importiert." : {
+
+    },
+    "^[%lld Eintrag](inflect: true)" : {
+
+    },
+    "A4 hochkant, pro Lebensmonat und Schwangerschafts-Trimester eine Doppelseite: Monatsfoto und Messwerte links, bis zu vier weitere Fotos, Entdeckungen und Notizen rechts." : {
 
     },
     "ab %@" : {
@@ -70,6 +79,9 @@
 
     },
     "Auf diesem Gerät zurücksetzen?" : {
+
+    },
+    "Aufnahmeort" : {
 
     },
     "Aufnahmezeit übernehmen: %@" : {
@@ -111,10 +123,16 @@
     "Bitte beschreibe kurz, was passiert ist." : {
 
     },
+    "Bitte entferne einige Striche, damit sie synchronisiert werden kann." : {
+
+    },
     "Bitte füge mindestens ein Foto hinzu." : {
 
     },
     "Bitte gib mindestens einen Messwert ein." : {
+
+    },
+    "Bitte schreib etwas auf." : {
 
     },
     "cm" : {
@@ -139,6 +157,9 @@
 
     },
     "Die Datei ist kein Little-Steps-Backup." : {
+
+    },
+    "Die Notiz ist zu groß" : {
 
     },
     "Die ZIP-Datei ist beschädigt oder wird nicht unterstützt." : {
@@ -228,6 +249,9 @@
     "Fotos" : {
 
     },
+    "Fotos mit Aufnahmeort aus der Kamera oder Mediathek erscheinen hier auf der Karte." : {
+
+    },
     "Freigabe anzeigen" : {
 
     },
@@ -259,6 +283,18 @@
 
     },
     "Halte Fotos, Messungen und erste Entdeckungen fest – auf Wunsch schon ab dem positiven Test." : {
+
+    },
+    "Handschrift" : {
+
+    },
+    "Handschrift bearbeiten" : {
+
+    },
+    "Handschrift entfernen" : {
+
+    },
+    "Handschriftliche Notiz" : {
 
     },
     "Herzschlag gehört" : {
@@ -384,6 +420,9 @@
     "Neue Messung" : {
 
     },
+    "Neue Notiz" : {
+
+    },
     "Neuer Eintrag" : {
 
     },
@@ -402,6 +441,9 @@
     "Noch keine Monatsfotos" : {
 
     },
+    "Noch keine Orte" : {
+
+    },
     "Noch nicht in iCloud" : {
 
     },
@@ -409,6 +451,9 @@
 
     },
     "OK" : {
+
+    },
+    "Orte" : {
 
     },
     "Partner:in" : {
@@ -426,10 +471,10 @@
     "Per QR-Code teilen" : {
 
     },
-    "Positiver Schwangerschaftstest" : {
+    "Platz für Erinnerungen" : {
 
     },
-    "Pro Lebensmonat eine Seite mit Monatsfoto, Messwerten und Entdeckungen." : {
+    "Positiver Schwangerschaftstest" : {
 
     },
     "Profilfoto wählen" : {
@@ -487,6 +532,9 @@
     "Unbekannt" : {
 
     },
+    "Unbekannter Ort" : {
+
+    },
     "Unser Baby" : {
 
     },
@@ -512,6 +560,9 @@
 
     },
     "Was hast du entdeckt?" : {
+
+    },
+    "Was möchtest du festhalten?" : {
 
     },
     "Wert" : {

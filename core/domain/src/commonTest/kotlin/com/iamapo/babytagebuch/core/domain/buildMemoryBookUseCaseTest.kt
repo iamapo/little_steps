@@ -54,4 +54,36 @@ class BuildMemoryBookUseCaseTest {
         assertNull(pages[2].monthlyPhoto)
         assertEquals(LocalDate(2026, 3, 15).toEpochDays(), pages[2].monthStartEpochDay)
     }
+
+    @Test
+    fun picksFourExtraPhotosSpreadOverTheMonthAndCollectsNotes() {
+        val photoEntries = (1..8).map { day -> entry("d$day", LocalDate(2026, 1, 15 + day), EntryType.PHOTO) }
+        val entries = photoEntries + entry("n", LocalDate(2026, 1, 20), EntryType.NOTE)
+        val page = BuildMemoryBookUseCase()(child, entries, 0, 0, zone).single()
+        assertEquals("d1.heic", page.monthlyPhoto?.fileName)
+        assertEquals(listOf("d2", "d3", "d5", "d7"), page.photos.map { it.ownerId })
+        assertEquals(listOf("n"), page.notes.map { it.id })
+    }
+
+    @Test
+    fun groupsEntriesBeforeBirthIntoTrimesters() {
+        // Due 2026-01-20, so the last period started 2025-04-15.
+        val pregnantChild = child.copy(dueDateEpochDay = LocalDate(2026, 1, 20).toEpochDays())
+        val entries = listOf(
+            entry("t1", LocalDate(2025, 5, 1), EntryType.MILESTONE),
+            entry("t2", LocalDate(2025, 8, 1), EntryType.MILESTONE),
+            entry("t3", LocalDate(2026, 1, 10), EntryType.MILESTONE),
+            entry("m0", LocalDate(2026, 1, 20), EntryType.MILESTONE),
+        )
+        val pages = BuildMemoryBookUseCase()(pregnantChild, entries, -3, 0, zone)
+        assertEquals(listOf(-3, -2, -1, 0), pages.map { it.lifeMonth })
+        assertEquals(listOf("t1", "t2", "t3", "m0"), pages.map { it.milestones.single().id })
+        assertEquals(LocalDate(2025, 7, 15).toEpochDays(), pages[1].monthStartEpochDay)
+    }
+
+    @Test
+    fun skipsTrimestersWithoutDueDate() {
+        val pages = BuildMemoryBookUseCase()(child, emptyList(), -3, 1, zone)
+        assertEquals(listOf(0, 1), pages.map { it.lifeMonth })
+    }
 }

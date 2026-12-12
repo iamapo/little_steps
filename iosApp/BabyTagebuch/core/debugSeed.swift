@@ -1,4 +1,5 @@
 #if DEBUG
+import PencilKit
 import Shared
 import UIKit
 
@@ -41,6 +42,31 @@ enum DebugSeed {
         milestone.setNote(note: "Beim Wickeln am Morgen, ganz bewusst!")
         milestone.setOccurredAt(millis: (Calendar.current.date(byAdding: .day, value: 40, to: child.birthDay ?? Date()) ?? Date()).epochMillis)
         milestone.save()
+        seedMemoryBookExtras(container: container, child: child)
+    }
+
+    /// Extra photos and a handwritten note in the second month, so the memory book grid has content.
+    private static func seedMemoryBookExtras(container: AppContainer, child: Child) {
+        let monthStart = Calendar.current.date(byAdding: .month, value: 1, to: child.birthDay ?? Date()) ?? Date()
+        let colors: [UIColor] = [.systemGreen, .systemBlue, .systemPurple, .systemYellow, .systemRed, .systemMint]
+        for (i, color) in colors.enumerated() {
+            let photo = container.entryEditorViewModel(childId: child.id, entryId: nil, type: .photo)
+            photo.setOccurredAt(millis: (Calendar.current.date(byAdding: .day, value: 4 + i * 4, to: monthStart) ?? monthStart).epochMillis)
+            if let fileName = sampleImage(color: color, label: "\(i + 1)") {
+                photo.addPhoto(fileName: fileName, latitude: nil, longitude: nil)
+            }
+            photo.save()
+        }
+        let note = container.entryEditorViewModel(childId: child.id, entryId: nil, type: .note)
+        note.setOccurredAt(millis: (Calendar.current.date(byAdding: .day, value: 10, to: monthStart) ?? monthStart).epochMillis)
+        note.setTitle(title: "Oma zu Besuch")
+        note.setNote(note: "Sie hat das erste Mal auf Omas Arm geschlafen.")
+        let points = (0..<40).map { k in
+            PKStrokePoint(location: CGPoint(x: Double(k) * 8, y: 40 + sin(Double(k) / 3) * 25), timeOffset: Double(k) * 0.02, size: CGSize(width: 4, height: 4), opacity: 1, force: 1, azimuth: 0, altitude: .pi / 2)
+        }
+        let stroke = PKStroke(ink: PKInk(.pen, color: .black), path: PKStrokePath(controlPoints: points, creationDate: Date()))
+        note.setDrawing(drawing: HandwrittenNote.encode(PKDrawing(strokes: [stroke])))
+        note.save()
     }
 
     private static func sampleImage(color: UIColor, label: String) -> String? {

@@ -42,6 +42,12 @@ enum Formatting {
         String(localized: "\(index + 1). Lebensmonat")
     }
 
+    /// Memory book page title: trimesters for negative indices (-3 = "1. Trimester"), else the life month.
+    static func memoryBookSection(_ index: Int32) -> String {
+        guard index < 0 else { return lifeMonth(index) }
+        return String(localized: "\(index - MemoryBookPage.companion.FIRST_TRIMESTER + 1). Trimester")
+    }
+
     /// Diary section title; nil = entries before birth.
     static func section(lifeMonth: KotlinInt?) -> String {
         lifeMonth.map { Self.lifeMonth($0.int32Value) } ?? String(localized: "Schwangerschaft")
