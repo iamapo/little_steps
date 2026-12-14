@@ -34,6 +34,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
         _ = AppEnvironment.shared
+        Task {
+            await FeatureFlags.shared.resolveChannel()
+        }
         // CKSyncEngine fetches automatically on silent pushes.
         application.registerForRemoteNotifications()
         return true

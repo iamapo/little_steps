@@ -122,7 +122,7 @@ struct SettingsView: View {
 
                 if let child = state.child {
                     Section("Daten") {
-                        if child.isBorn {
+                        if child.isBorn, FeatureFlags.shared.isEnabled(.memoryBook) {
                             NavigationLink {
                                 MemoryBookView(environment: environment, child: child)
                             } label: {
@@ -138,6 +138,16 @@ struct SettingsView: View {
                             DeletedEntriesView(environment: environment, childId: child.id)
                         } label: {
                             Label("Zuletzt gelöscht", systemImage: "trash")
+                        }
+                    }
+                }
+
+                if FeatureFlags.shared.isDeveloperMenuAvailable {
+                    Section("Entwickler") {
+                        NavigationLink {
+                            FeatureFlagsView()
+                        } label: {
+                            Label("Feature Flags", systemImage: "flag")
                         }
                     }
                 }

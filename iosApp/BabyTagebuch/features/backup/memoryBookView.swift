@@ -14,8 +14,7 @@ struct MemoryBookView: View {
 
     init(environment: AppEnvironment, child: Child) {
         self.child = child
-        // Trimester pages need the due date to place entries before birth.
-        _fromMonth = State(initialValue: child.dueDateEpochDay == nil ? 0 : MemoryBookPage.companion.FIRST_TRIMESTER)
+        _fromMonth = State(initialValue: Self.firstMonth(of: child))
         let viewModel = environment.container.backupViewModel(child: child, todayEpochDay: Date().epochDay)
         _holder = State(initialValue: ViewModelHolder(viewModel))
         _toMonth = State(initialValue: viewModel.currentState.currentLifeMonth)
@@ -23,7 +22,7 @@ struct MemoryBookView: View {
 
     var body: some View {
         let maxMonth = holder.state.currentLifeMonth
-        let minMonth = child.dueDateEpochDay == nil ? 0 : MemoryBookPage.companion.FIRST_TRIMESTER
+        let minMonth = Self.firstMonth(of: child)
         Form {
             Section {
                 Stepper(value: $fromMonth, in: minMonth...toMonth) {
@@ -35,7 +34,9 @@ struct MemoryBookView: View {
             } header: {
                 Text("Zeitraum")
             } footer: {
-                Text("A4 hochkant, pro Lebensmonat und Schwangerschafts-Trimester eine Doppelseite: Monatsfoto und Messwerte links, bis zu vier weitere Fotos, Entdeckungen und Notizen rechts.")
+                Text(FeatureFlags.shared.isEnabled(.pregnancyMemoryBook)
+                    ? "A4 hochkant, pro Lebensmonat und Schwangerschafts-Trimester eine Doppelseite: Monatsfoto und Messwerte links, bis zu vier weitere Fotos, Entdeckungen und Notizen rechts."
+                    : "A4 hochkant, pro Lebensmonat eine Doppelseite: Monatsfoto und Messwerte links, bis zu vier weitere Fotos, Entdeckungen und Notizen rechts.")
             }
 
             Section {
@@ -66,6 +67,14 @@ struct MemoryBookView: View {
         } message: {
             Text(errorMessage ?? "")
         }
+    }
+
+    /// Trimester pages need the due date to place entries before birth.
+    private static func firstMonth(of child: Child) -> Int32 {
+        guard FeatureFlags.shared.isEnabled(.pregnancyMemoryBook), child.dueDateEpochDay != nil else {
+            return 0
+        }
+        return MemoryBookPage.companion.FIRST_TRIMESTER
     }
 
     private func render() async {
